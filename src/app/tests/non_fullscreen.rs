@@ -281,3 +281,30 @@ fn auto_floats_the_pop_up_of_a_browser_routed_to_another_workspace() {
     assert!(floats(&runtime, &little));
     assert!(!tiled(&runtime, &little));
 }
+
+#[test]
+fn setting_back_to_tile_tiles_its_floats_after_a_restart() {
+    let mut runtime = runtime_for(Some("float"));
+    let window = news(1);
+    observe(&mut runtime, NEWS, &[(window.clone(), popup(), ZoomOnly)]);
+    cycle(&mut runtime);
+    assert!(floats(&runtime, &window));
+
+    let state = runtime.workspaces.state();
+    let mut runtime = WorkspaceRuntime::with_backend_config_state(
+        ManagementScope::Both,
+        runtime.backend,
+        runtime.parked.recovery_frames(),
+        configured(Some("float")),
+        Some(state),
+    );
+    cycle(&mut runtime);
+    assert!(floats(&runtime, &window));
+
+    runtime.replace_config(configured(None));
+    cycle(&mut runtime);
+    assert!(
+        tiled(&runtime, &window),
+        "a restart doesn't make it a float by hand"
+    );
+}

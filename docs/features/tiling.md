@@ -235,7 +235,8 @@ so a full queue fails that command with `Input queue full; command was not queue
 - `src/app/tests/non_fullscreen.rs`: `settings.non_fullscreen_windows` tiles windows that can't go
   full screen by default; `"float"` floats them at their own size; `"auto"` floats a browser's
   pop-up window but tiles News, and keeps floating them after the app's main window closes; a rule
-  wins; changing the setting leaves tiles alone and tiles its own floats again; and its floats can
+  wins; changing the setting leaves tiles alone and tiles its own floats again, also after a
+  restart; and its floats can
   be tiled by hand. `src/macos/tests.rs`
   `zoom_only_windows_are_told_apart_from_main_windows_and_dialogs` covers the title-bar
   classification, `src/config/tests.rs`, `src/cli/tests/config.rs` and `agent/src/rules/tests.rs`

@@ -171,7 +171,8 @@ impl<B: WorkspaceBackend> WorkspaceRuntime<B> {
                 // whatever it looks like: user rule ⊕ built-in default ⊕ window traits.
                 let tiled = self.workspaces.workspace_of(&window.id).is_some();
                 let rules = self.config.patch(&app.bundle_id, window);
-                let patch = rules.over(self.config.traits(window, app_has_fullscreen, tiled));
+                let shape = self.config.traits(window, app_has_fullscreen, tiled);
+                let patch = rules.over(shape);
                 if patch.is_ignored() {
                     if let Some(owner) = self.workspaces.workspace_of_any(&window.id) {
                         log_event!("release {:?} from workspace {}: ignored", window.id, owner);
@@ -181,16 +182,20 @@ impl<B: WorkspaceBackend> WorkspaceRuntime<B> {
                     continue;
                 }
                 // An agent restart restores every float without saying why it floated, so its
-                // first observation hands it to a matching float rule (removing the rule then
-                // tiles it again, #160) or keeps it floating by hand. A float set by hand this
-                // session stays manual whatever its rules say (#493). A window no workspace owns
-                // yet floats by hand when the setup tour or a recalled placement floated it.
+                // first observation hands it to a matching float rule or to
+                // `settings.non_fullscreen_windows` (removing the rule, or setting it back to
+                // "tile", then tiles it again, #160) or keeps it floating by hand. A float set
+                // by hand this session stays manual whatever its rules say (#493). A window no
+                // workspace owns yet floats by hand when the setup tour or a recalled placement
+                // floated it.
+                let setting_floats = window.resizable && shape.floats();
                 self.workspaces
-                    .settle_restored_float(&window.id, rules.floats());
+                    .settle_restored_float(&window.id, rules.floats() || setting_floats);
                 let recalled = self.memory.recalled(&window.id);
                 let by_hand = self.workspaces.is_manual_float(&window.id)
                     || (self.workspaces.residency(&window.id).is_none()
                         && !rules.floats()
+                        && !setting_floats
                         && (self.arranged_float(&window.id)
                             || recalled.is_some_and(|placement| placement.floating)));
                 let floating = patch.floats() || by_hand;

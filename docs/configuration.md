@@ -257,13 +257,15 @@ happens to them:
 - `"float"`: they float at their own size.
 - `"auto"`: they float when their app has shown a window with an enabled fullscreen button since
   Spaceman started, as a browser has, and tile otherwise, as News does. Once a window floats this
-  way it stays floating after its app's main window closes. A pop-up window that opens before its
-  app has shown a main window in this session still tiles.
+  way it stays floating after its app's main window closes. A pop-up window still tiles when it
+  opens before Spaceman has seen one of its app's main windows: since Spaceman started, every main
+  window was minimized, in native full screen, or on another macOS desktop, or the app had none.
 
 Rules come first: a `tile` rule for News keeps it tiled under `"float"`, and a `float` rule floats
 an app's windows under `"tile"`. Changing the setting leaves windows that already hold a tile where
 they are; it applies to windows as they open, and returning to `"tile"` tiles the windows it
-floated. A window it floats can still be tiled by hand with Toggle Float. Windows whose fullscreen
+floated. A window it floats can still be tiled by hand with Toggle Float, and one released from
+the Scratchpad joins the tiles. Windows whose fullscreen
 button is disabled for now (one showing a sheet, or FaceTime's portrait window) are not affected.
 
 ```sh
@@ -272,8 +274,8 @@ spaceman config get non_fullscreen_windows
 spaceman config reset non_fullscreen_windows
 ```
 
-Settings › Layout edits the same setting under **New windows** as **Windows that can't go full
-screen**.
+Settings › Layout edits the same setting as **Windows that can't go full screen**, the row below
+**New windows**.
 
 ## Gaps, Screen Edges, and Single-Window Width
 
