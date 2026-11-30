@@ -1,13 +1,13 @@
 //! Window disposition as a composable patch.
 //!
 //! Three sources say how a window is handled: the first matching user `[[rules]]` entry, the
-//! built-in defaults ([`crate::defaults`]), and the window's own traits (a fixed-size panel
-//! floats, and so does a window that can't go full screen when
-//! `settings.non_fullscreen_windows` asks). Each is a [`DispositionPatch`] that may set how the
-//! window is managed and which workspace it opens on, independently. [`DispositionPatch::over`] merges them left-biased,
-//! field by field, so `rule.over(default).over(traits)` keeps the rule's choice wherever it
-//! made one and falls through to the default and then the traits elsewhere: a `route` rule
-//! for a utility that floats by default floats it on the routed workspace.
+//! built-in defaults ([`crate::defaults`]), and the window's own traits (a fixed-size panel floats,
+//! and so does a window that can't go full screen when `settings.non_fullscreen_windows` asks).
+//! Each is a [`DispositionPatch`] that may set how the window is managed and which workspace it
+//! opens on, independently. [`DispositionPatch::over`] merges them left-biased, field by field, so
+//! `rule.over(default).over(traits)` keeps the rule's choice wherever it made one and falls through
+//! to the default and then the traits elsewhere: a `route` rule for a utility that floats by
+//! default floats it on the routed workspace.
 
 use crate::{ObservedWindow, WorkspaceId};
 
