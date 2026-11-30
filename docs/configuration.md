@@ -76,6 +76,11 @@ action = "route"
 workspace = 2                         # required for route; forbidden for the other actions
 
 [[rules]]
+bundle_id = "com.ardia.browser"
+fullscreen = false                    # optional; only windows that can't go full screen
+action = "float"
+
+[[rules]]
 bundle_id = "com.apple.Stickies"
 action = "tile"                       # tiles an app Spaceman floats by default
 
@@ -90,10 +95,13 @@ workspace = 9                         # 1 through 10 or "A" through "Z"; unique
 monitor = "main"                      # non-empty selector
 ```
 
-A rule needs at least one of `bundle_id`, `title` or `title_contains`; every matcher present must
-match. `bundle_id` and `title` match exactly; `title_contains` (not empty) matches when the window's
-title contains it, ignoring case, so `"Work —"` catches a Safari profile's `Work — Pull Request #42`.
-Rules run in file order and the first matching rule wins.
+A rule needs at least one of `bundle_id`, `title`, `title_contains` or `fullscreen`; every matcher
+present must match. `bundle_id` and `title` match exactly; `title_contains` (not empty) matches when
+the window's title contains it, ignoring case, so `"Work —"` catches a Safari profile's `Work — Pull
+Request #42`. `fullscreen = false` matches only windows that can zoom but can't go full screen, the
+windows [`settings.non_fullscreen_windows`](#windows-that-cant-go-full-screen) acts on: the rule
+above floats Ardia's pop-up windows while its main windows tile, whatever that setting says.
+`fullscreen = true` is rejected. Rules run in file order and the first matching rule wins.
 
 A window no rule matches gets Spaceman's built-in default. A short, fixed list of utility, note
 and password apps floats at its own size: Stickies, Calculator, Dictionary, Clock, Weather, System
@@ -115,29 +123,29 @@ overrides the default for what it decides: `action = "tile"` tiles one of these 
   built-in floating utility, or non-resizable window (see [Compatibility](compatibility.md)), like an unmatched resizable window.
   A window that refuses its tile size keeps its own size inside the tile. Toggle Float still floats
   it until toggled back.
-- `route` assigns a newly inserted resizable logical window to workspace 1 through 10 or a configured
-  named workspace A through Z. A bundle-level `route` rule (without `title` or `title_contains`)
-  applies to the application's initial window while secondary windows opened later stay on the
-  active workspace, even after the initial window is floated by hand, sent to the Scratchpad, or
-  floated by a rule added while it was tiled (a window that floats from the start, like a startup
-  splash, does not use up the route); a
-  title-matched `route` rule routes every matching window. With the `route_all_windows` Lab on,
-  `windows = "all"` makes a bundle-level `route` rule route every new window of its application
-  too (see [Labs](#labs)). A dialog or movable non-resizable window always stays floating. A
-  `route` rule that applies to it (as the application's first window under a bundle-level rule, or
-  as any matching window under a title-matched rule or `windows = "all"`) opens it floating on the
-  routed workspace and parks it there when that workspace is hidden: a startup splash or an AppKit
-  Open/Save panel the app shows before any other window goes there too (show the routed workspace
-  to reach it). Otherwise it opens on the workspace where it was first observed. A rule does not
+- `route` assigns a newly inserted resizable logical window to workspace 1 through 10 or a
+  configured named workspace A through Z. A bundle-level `route` rule (without `title`,
+  `title_contains` or `fullscreen`) applies to the application's initial window while secondary
+  windows opened later stay on the active workspace, even after the initial window is floated by
+  hand, sent to the Scratchpad, or floated by a rule added while it was tiled (a window that floats
+  from the start, like a startup splash, does not use up the route); a title-matched or `fullscreen
+  = false` `route` rule routes every matching window. With the `route_all_windows` Lab on, `windows
+  = "all"` makes a bundle-level `route` rule route every new window of its application too (see
+  [Labs](#labs)). A dialog or movable non-resizable window always stays floating. A `route` rule
+  that applies to it (as the application's first window under a bundle-level rule, or as any
+  matching window under a title-matched rule or `windows = "all"`) opens it floating on the routed
+  workspace and parks it there when that workspace is hidden: a startup splash or an AppKit
+  Open/Save panel the app shows before any other window goes there too (show the routed workspace to
+  reach it). Otherwise it opens on the workspace where it was first observed. A rule does not
   repeatedly route existing slots, including a native-tab physical replacement in any app: an
-  incoming tab that takes over its tile's slot stays on that tile's workspace, even under a
-  `windows = "all"` rule, whereas a freshly created standalone window that happens to open at a
-  closed capped tile's frame still follows the route (#615). A window with tab evidence that
-  appears exactly at one of its app's tiles mid tab switch
-  (the old tab still listed there, or focus not on it yet) waits up to a second for that switch
-  to settle before such a rule routes it as a new window. If the tile's own window is still
-  there and still focused when that second is up, the app moved that tab out of its group (its
-  own Move Tab to New Window): the group keeps the tile and the moved-out tab takes the route.
+  incoming tab that takes over its tile's slot stays on that tile's workspace, even under a `windows
+  = "all"` rule, whereas a freshly created standalone window that happens to open at a closed capped
+  tile's frame still follows the route (#615). A window with tab evidence that appears exactly at
+  one of its app's tiles mid tab switch (the old tab still listed there, or focus not on it yet)
+  waits up to a second for that switch to settle before such a rule routes it as a new window. If
+  the tile's own window is still there and still focused when that second is up, the app moved that
+  tab out of its group (its own Move Tab to New Window): the group keeps the tile and the moved-out
+  tab takes the route.
 - `ignore` leaves the window entirely alone: never tiled, never owned by a workspace, never moved or
   parked. Use it for applications that insist on positioning their own windows. A previously managed
   window is released the next time it is observed on screen, including a window from a hidden
@@ -262,14 +270,15 @@ happens to them:
   window was minimized, in native full screen, or on another macOS desktop, or the app had none.
 
 Rules come first: a `tile` rule for News keeps it tiled under `"float"`, and a `float` rule floats
-an app's windows under `"tile"`. Changing the setting leaves windows that already hold a tile where
-they are; it applies to windows as they open, and returning to `"tile"` tiles the windows it
-floated. A window it floats can still be tiled by hand with Toggle Float, and one released from the
-Scratchpad joins the tiles. Spaceman doesn't save why a window floats, so after a restart a pop-up
-`"auto"` floated counts as floated by hand when its app shows no main window in the first look: it
-keeps floating, and returning to `"tile"` leaves it floating until Toggle Float. Windows whose
-fullscreen button is disabled for now (one showing a sheet, or FaceTime's portrait window) are not
-affected.
+an app's windows under `"tile"`; add `fullscreen = false` to a rule to pick out only an app's
+windows that can't go full screen (see [Current Schema](#current-schema)). Changing the setting
+leaves windows that already hold a tile where they are; it applies to windows as they open, and
+returning to `"tile"` tiles the windows it floated. A window it floats can still be tiled by hand
+with Toggle Float, and one released from the Scratchpad joins the tiles. Spaceman doesn't save why a
+window floats, so after a restart a pop-up `"auto"` floated counts as floated by hand when its app
+shows no main window in the first look: it keeps floating, and returning to `"tile"` leaves it
+floating until Toggle Float. Windows whose fullscreen button is disabled for now (one showing a
+sheet, or FaceTime's portrait window) are not affected.
 
 ```sh
 spaceman config set non_fullscreen_windows auto

@@ -280,3 +280,58 @@ fn rules_add_accepts_literal_help_flag_as_title() {
             .is_some_and(|out| out.contains("Manage ordered, first-match window rules"))
     );
 }
+
+#[test]
+fn rules_add_writes_a_fullscreen_false_rule_and_lists_it_back() {
+    let temp = TempConfig::new("rules-fullscreen-false");
+    let added = temp.run(&[
+        "rules",
+        "add",
+        "--app",
+        "com.ardia.browser",
+        "--fullscreen",
+        "false",
+        "--float",
+    ]);
+    assert_eq!(added.exit_code, 0);
+    assert_eq!(
+        added.stdout.as_deref(),
+        Some("added rule 1: bundle_id=com.ardia.browser fullscreen=false -> float")
+    );
+    assert!(temp.read().contains("fullscreen = false"));
+
+    let config = Config::parse(&temp.read()).unwrap();
+    let mut pop_up = sample_window(None);
+    pop_up.chrome = spaceman::WindowChrome::ZoomOnly;
+    assert_eq!(
+        config.disposition("com.ardia.browser", &pop_up),
+        WindowDisposition::Floating
+    );
+    let mut main = sample_window(None);
+    main.chrome = spaceman::WindowChrome::Fullscreen;
+    assert_eq!(
+        config.disposition("com.ardia.browser", &main),
+        WindowDisposition::Managed
+    );
+
+    let listed = temp.run(&["rules", "list", "--json"]);
+    let json: Value = serde_json::from_str(listed.stdout.as_deref().unwrap()).unwrap();
+    assert_eq!(json["rules"][0]["fullscreen"], false);
+    assert_eq!(temp.run(&["config", "check"]).exit_code, 0);
+
+    let bad = temp.run(&[
+        "rules",
+        "add",
+        "--app",
+        "com.ardia.browser",
+        "--fullscreen",
+        "true",
+        "--float",
+    ]);
+    assert_eq!(bad.exit_code, 1);
+    assert!(
+        bad.stderr
+            .unwrap()
+            .contains("--fullscreen takes only \"false\"")
+    );
+}

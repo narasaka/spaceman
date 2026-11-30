@@ -638,21 +638,35 @@ impl MapView<'_> {
         }
     }
 
-    /// A chip's name: the app, and the title filter that picks out some of its windows.
+    /// A chip's name: the app, the title filter that picks out some of its windows, and
+    /// "pop-ups" for a rule only for windows that can't go full screen.
     fn rule_label(self, rule: &Rule) -> String {
         let name = self.rule_name(rule);
-        match (&rule.bundle_id, rule.title_filter()) {
+        let label = match (&rule.bundle_id, rule.title_filter()) {
             (Some(_), Some(filter)) => format!("{name} “{filter}”"),
             _ => name,
+        };
+        if rule.zoom_only {
+            format!("{label} pop-ups")
+        } else {
+            label
         }
     }
 
     fn rule_help(self, rule: &Rule) -> String {
         let name = self.rule_name(rule);
-        match (&rule.title, &rule.title_contains) {
+        let help = match (&rule.title, &rule.title_contains) {
             (Some(title), _) => format!("{name}, windows titled “{title}”"),
             (None, Some(part)) => format!("{name}, windows whose title contains “{part}”"),
+            (None, None) if rule.zoom_only => {
+                return format!("{name}, windows that can't go full screen");
+            }
             (None, None) => name,
+        };
+        if rule.zoom_only {
+            format!("{help} that can't go full screen")
+        } else {
+            help
         }
     }
 

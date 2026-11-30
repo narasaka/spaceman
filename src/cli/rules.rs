@@ -45,6 +45,8 @@ struct AddOptions {
     app: Option<String>,
     title: Option<String>,
     title_contains: Option<String>,
+    /// `--fullscreen false`: only windows that can't go full screen.
+    fullscreen: Option<bool>,
     action: ActionArg,
     /// `--windows first|all`, written as the route rule's `windows` key.
     windows: Option<RouteWindows>,
@@ -147,6 +149,7 @@ fn parse_add_options(args: &[&str]) -> Result<AddOptions, String> {
     let mut app: Option<String> = None;
     let mut title: Option<String> = None;
     let mut title_contains: Option<String> = None;
+    let mut fullscreen: Option<bool> = None;
     let mut action: Option<ActionArg> = None;
     let mut position: Option<usize> = None;
     let mut windows: Option<RouteWindows> = None;
@@ -200,6 +203,19 @@ fn parse_add_options(args: &[&str]) -> Result<AddOptions, String> {
                     return Err("--title-contains cannot be empty".into());
                 }
                 title_contains = Some(value);
+            }
+            "--fullscreen" => {
+                if fullscreen.is_some() {
+                    return Err("--fullscreen specified more than once".into());
+                }
+                let value = next_value(flag, inline_value, &mut index)?;
+                if value != "false" {
+                    return Err(format!(
+                        "--fullscreen takes only \"false\" (windows that can't go full screen), \
+                         got {value:?}"
+                    ));
+                }
+                fullscreen = Some(false);
             }
             "--workspace" => {
                 if action.is_some() {
@@ -297,6 +313,7 @@ fn parse_add_options(args: &[&str]) -> Result<AddOptions, String> {
         app,
         title,
         title_contains,
+        fullscreen,
         action,
         windows,
         position,
@@ -318,6 +335,7 @@ fn run_add(args: &[&str], path_override: Option<&Path>) -> Result<String, String
         bundle_id: options.app,
         title: options.title,
         title_contains: options.title_contains,
+        fullscreen: options.fullscreen,
         action,
         workspace,
         windows: options.windows,
@@ -487,6 +505,7 @@ fn run_remove(args: &[&str], path_override: Option<&Path>) -> Result<String, Str
             bundle_id: entry.bundle_id.clone(),
             title: entry.title.clone(),
             title_contains: entry.title_contains.clone(),
+            fullscreen: entry.fullscreen,
             action: entry.action.clone(),
             workspace: entry.workspace,
             windows: entry.windows,

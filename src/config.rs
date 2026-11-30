@@ -212,6 +212,9 @@ struct WindowMatcher {
     title: Option<String>,
     /// Lowercased; matched case-insensitively against the live title, in memory only.
     title_contains: Option<String>,
+    /// `fullscreen = false`: only windows that can zoom but can't go full screen
+    /// ([`crate::WindowChrome::ZoomOnly`]).
+    zoom_only: bool,
 }
 
 #[derive(Deserialize)]
@@ -340,6 +343,7 @@ struct RawWindowRule {
     bundle_id: Option<String>,
     title: Option<String>,
     title_contains: Option<String>,
+    fullscreen: Option<bool>,
     action: String,
     workspace: Option<WorkspaceId>,
     windows: Option<RouteWindows>,
@@ -369,8 +373,19 @@ impl Config {
         }
         let mut rules = Vec::with_capacity(raw.rules.len());
         for rule in raw.rules {
-            if rule.bundle_id.is_none() && rule.title.is_none() && rule.title_contains.is_none() {
+            if rule.bundle_id.is_none()
+                && rule.title.is_none()
+                && rule.title_contains.is_none()
+                && rule.fullscreen.is_none()
+            {
                 return Err("window rule must contain at least one matcher".into());
+            }
+            if rule.fullscreen == Some(true) {
+                return Err(
+                    "fullscreen = true is not a matcher; fullscreen = false matches windows \
+                     that can't go full screen"
+                        .into(),
+                );
             }
             if rule.title_contains.as_deref().is_some_and(str::is_empty) {
                 return Err("title_contains cannot be empty".into());
@@ -396,6 +411,7 @@ impl Config {
                     bundle_id: rule.bundle_id,
                     title: rule.title,
                     title_contains: rule.title_contains.map(|value| value.to_lowercase()),
+                    zoom_only: rule.fullscreen == Some(false),
                 },
                 action,
                 every_window: rule.windows == Some(RouteWindows::All),
@@ -592,14 +608,14 @@ impl Config {
     }
 
     /// Whether the `route` rule matching `window` routes it even when its app already has a
-    /// window: a title-matched route, or one with `windows = "all"` while
+    /// window: a title-matched or `fullscreen = false` route, or one with `windows = "all"` while
     /// `[labs] route_all_windows` is on. A bundle-level route otherwise takes only an app's
     /// first window.
     #[must_use]
     pub fn routes_every_window(&self, bundle_id: &str, window: &ObservedWindow) -> bool {
         self.matching_rule(bundle_id, window).is_some_and(|rule| {
             matches!(rule.action, WindowDisposition::Route(_))
-                && (rule.matcher.matches_titles()
+                && (rule.matcher.covers_some_windows()
                     || (rule.every_window && self.labs.route_all_windows))
         })
     }
@@ -609,7 +625,7 @@ impl Config {
         self.rules
             .iter()
             .find(|rule| {
-                !rule.matcher.matches_titles()
+                !rule.matcher.covers_some_windows()
                     && rule
                         .matcher
                         .bundle_id
@@ -705,11 +721,18 @@ impl WindowMatcher {
                     .as_deref()
                     .is_some_and(|title| title.to_lowercase().contains(needle))
             })
+            && (!self.zoom_only || window.chrome == crate::WindowChrome::ZoomOnly)
     }
 
     /// Whether this matcher looks at window titles, so it covers only some of an app's windows.
     const fn matches_titles(&self) -> bool {
         self.title.is_some() || self.title_contains.is_some()
+    }
+
+    /// Whether this matcher covers only some of an app's windows: by title, or only those that
+    /// can't go full screen.
+    const fn covers_some_windows(&self) -> bool {
+        self.matches_titles() || self.zoom_only
     }
 }
 

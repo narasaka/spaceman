@@ -306,7 +306,8 @@ Focus follows                                              // ws.focus-follow
     not yet retired) don't count, so closing all of an app's windows never switches (#516)
 
 Where a new window goes (first match wins)                 // ws.adoption
-├── Disposition: the first matching [[rules]] entry (bundle_id, title, title_contains), over the
+├── Disposition: the first matching [[rules]] entry (bundle_id, title, title_contains,
+│   fullscreen = false for windows that can't go full screen), over the
 │   built-in default (Stickies, Calculator, 1Password and other utilities float; src/defaults.rs),
 │   over the window's traits (non-resizable floats), each deciding only what the ones before left
 │   open (src/config/disposition.rs). action = "tile" tiles a built-in float again; a route rule

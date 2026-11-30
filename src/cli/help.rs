@@ -219,7 +219,8 @@ pub(crate) fn rules_help(executable: &str) -> String {
         &format!(
             "  {executable} rules add --app <bundle-id> (--workspace <ws> | --float | --pin | --tile | --ignore)"
         ),
-        "                         [--title <title> | --title-contains <text>] [--windows first|all]",
+        "                         [--title <title> | --title-contains <text>] [--fullscreen false]",
+        "                         [--windows first|all]",
         "                         [--position <index>] [--json]",
         &format!("  {executable} rules remove <index-or-bundle-id> [--json]"),
         &format!("  {executable} rules remove --app <bundle-id> [--json]"),
@@ -228,6 +229,8 @@ pub(crate) fn rules_help(executable: &str) -> String {
         "  --app <bundle-id>          Match windows by macOS bundle identifier (alias: --bundle-id)",
         "  --title <title>            Require an exact window title match",
         "  --title-contains <text>    Require the window title to contain <text>, ignoring case",
+        "  --fullscreen false         Match only windows that can zoom but can't go full screen,",
+        "                             such as a browser's pop-up window",
         "  --workspace <ws>           Route matching windows to workspace 1-10 or A-Z",
         "  --windows first|all        Which new windows a --workspace rule takes: the app's first (default)",
         "                             or all of them; \"all\" counts only with labs.route_all_windows on",

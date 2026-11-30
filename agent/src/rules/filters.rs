@@ -19,7 +19,7 @@ impl Doc {
     /// contains it. A rule with the same app and filter is moved instead of doubled, since only
     /// the first of the two could ever match.
     pub fn add_rule(&mut self, bundle_id: &str, filter: Option<&str>, place: Place) {
-        if let Some(existing) = self.rule_matching(bundle_id, filter, None) {
+        if let Some(existing) = self.rule_matching(bundle_id, filter, false, None) {
             self.place(existing.index, place);
             return;
         }
@@ -43,18 +43,21 @@ impl Doc {
         self.settle_order(bundle_id);
     }
 
-    /// `bundle_id`'s rule with exactly this title filter (`None`: its every-window rule), other
-    /// than the rule at `except`. Filters compare as they match: without regard to case.
+    /// `bundle_id`'s rule with exactly this title filter (`None`: its every-window rule) and no
+    /// `fullscreen` matcher (with `zoom_only`, only one with `fullscreen = false`), other than the
+    /// rule at `except`. Filters compare as they match: without regard to case.
     pub fn rule_matching(
         &self,
         bundle_id: &str,
         filter: Option<&str>,
+        zoom_only: bool,
         except: Option<usize>,
     ) -> Option<Rule> {
         self.rules().into_iter().find(|rule| {
             Some(rule.index) != except
                 && rule.bundle_id.as_deref() == Some(bundle_id)
                 && rule.title.is_none()
+                && rule.zoom_only == zoom_only
                 && same_filter(rule.title_contains.as_deref(), filter)
         })
     }
@@ -168,6 +171,7 @@ fn key_order(left: &Key, right: &Key) -> Ordering {
             "bundle_id",
             "title",
             "title_contains",
+            "fullscreen",
             "action",
             "workspace",
         ]

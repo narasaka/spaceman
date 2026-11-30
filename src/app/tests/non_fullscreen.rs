@@ -373,3 +373,80 @@ fn a_recalled_float_the_setting_would_make_tiles_again_on_tile() {
         "a recalled placement doesn't make it a float by hand"
     );
 }
+
+#[test]
+fn a_fullscreen_false_rule_floats_only_its_apps_windows_that_cant_go_full_screen() {
+    let config = Config::parse(&format!(
+        "version = 1\n[[rules]]\nbundle_id = '{BROWSER}'\nfullscreen = false\naction = 'float'"
+    ))
+    .unwrap();
+    let mut runtime = runtime_with_config(FakeBackend::default(), config);
+    let (main, little) = (browser(1), browser(2));
+    observe(
+        &mut runtime,
+        BROWSER,
+        &[
+            (little.clone(), popup(), ZoomOnly),
+            (main.clone(), frame(0), Fullscreen),
+        ],
+    );
+    cycle(&mut runtime);
+    assert!(tiled(&runtime, &main));
+    assert!(floats(&runtime, &little));
+
+    // Another app's window that can't go full screen tiles, as the setting is still "tile".
+    let window = news(1);
+    observe(&mut runtime, NEWS, &[(window.clone(), popup(), ZoomOnly)]);
+    cycle(&mut runtime);
+    assert!(tiled(&runtime, &window));
+}
+
+#[test]
+fn a_fullscreen_false_route_takes_every_pop_up_not_only_the_first_window() {
+    let config = Config::parse(&format!(
+        "version = 1\n[[rules]]\nbundle_id = '{BROWSER}'\nfullscreen = false\n\
+         action = 'route'\nworkspace = 3"
+    ))
+    .unwrap();
+    let mut runtime = runtime_with_config(FakeBackend::default(), config);
+    let (main, little) = (browser(1), browser(2));
+    observe(
+        &mut runtime,
+        BROWSER,
+        &[(main.clone(), frame(0), Fullscreen)],
+    );
+    cycle(&mut runtime);
+    assert_eq!(
+        runtime.workspaces.workspace_of(&main),
+        Some(WorkspaceId::ONE)
+    );
+
+    observe(
+        &mut runtime,
+        BROWSER,
+        &[
+            (little.clone(), popup(), ZoomOnly),
+            (main.clone(), frame(0), Fullscreen),
+        ],
+    );
+    cycle(&mut runtime);
+    assert_eq!(
+        runtime.workspaces.workspace_of(&little),
+        Some(WorkspaceId::THREE)
+    );
+    assert_eq!(
+        runtime.workspaces.workspace_of(&main),
+        Some(WorkspaceId::ONE)
+    );
+}
+
+#[test]
+fn fullscreen_is_a_matcher_only_as_false() {
+    assert!(Config::parse("version = 1\n[[rules]]\nfullscreen = false\naction = 'float'").is_ok());
+    let error =
+        Config::parse("version = 1\n[[rules]]\nfullscreen = true\naction = 'float'").unwrap_err();
+    assert!(
+        error.contains("fullscreen = true is not a matcher"),
+        "{error}"
+    );
+}

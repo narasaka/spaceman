@@ -97,9 +97,18 @@ fn the_same_app_and_filter_moves_its_rule_instead_of_doubling_it() {
     assert_eq!(rules[0].title_contains.as_deref(), Some("Work"));
     assert_eq!(rules[0].place, Place::Workspace(ws(4)));
     assert_eq!(rules[1].place, Place::Pin);
-    assert!(doc.rule_matching(SAFARI, Some("WORK"), None).is_some());
-    assert!(doc.rule_matching(SAFARI, Some("WORK"), Some(0)).is_none());
-    assert!(doc.rule_matching(SAFARI, Some("Wor"), None).is_none());
+    assert!(
+        doc.rule_matching(SAFARI, Some("WORK"), false, None)
+            .is_some()
+    );
+    assert!(
+        doc.rule_matching(SAFARI, Some("WORK"), false, Some(0))
+            .is_none()
+    );
+    assert!(
+        doc.rule_matching(SAFARI, Some("Wor"), false, None)
+            .is_none()
+    );
     Config::parse(&doc.source()).unwrap();
 }
 
@@ -259,4 +268,35 @@ fn windows_key_stays_while_a_rule_routes_and_goes_when_it_stops() {
     let source = doc.source();
     assert!(!source.contains("windows"), "{source}");
     assert!(Config::parse(&source).is_ok(), "{source}");
+}
+
+#[test]
+fn a_fullscreen_false_rule_is_never_taken_for_the_apps_every_window_rule() {
+    const ARDIA: &str = "com.ardia.browser";
+    let mut doc = Doc::parse(concat!(
+        "version = 1\n\n",
+        "[[rules]]\n",
+        "bundle_id = \"com.ardia.browser\"\n",
+        "fullscreen = false\n",
+        "action = \"float\"\n",
+    ));
+    let rules = doc.rules();
+    assert!(rules[0].zoom_only);
+    assert!(!rules[0].app_wide());
+    assert!(doc.rule_matching(ARDIA, None, false, None).is_none());
+    assert_eq!(
+        doc.rule_matching(ARDIA, None, true, None)
+            .map(|rule| rule.index),
+        Some(0)
+    );
+
+    // Sending every Ardia window to workspace 2 adds a rule after it instead of moving it.
+    doc.add_rule(ARDIA, None, Place::Workspace(ws(2)));
+    let rules = doc.rules();
+    assert_eq!(rules.len(), 2);
+    assert!(rules[0].zoom_only && rules[0].place == Place::Float);
+    assert!(rules[1].app_wide() && rules[1].place == Place::Workspace(ws(2)));
+    let source = doc.source();
+    assert!(source.contains("fullscreen = false"));
+    Config::parse(&source).unwrap();
 }

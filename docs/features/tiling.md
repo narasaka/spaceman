@@ -14,7 +14,7 @@ Automatic tiling                                        // tile.auto
 │   ├── dwindle -> splits the focused (or last) tile along its longer side (landscape: 1 | (2 / (3 | 4)); portrait: 1 / (2 | (3 / 4)))
 │   ├── columns -> joins the last focused tile’s split as a sibling, or the root without a surviving focus
 │   ├── Creation or activation before the first visible frame -> briefly recheck for the foreground window
-│   └── Zoom button but no fullscreen button (a browser's pop-up window, News) -> follows settings.non_fullscreen_windows: tiles ("tile" default), floats ("float"), or floats only if its app has shown a window with an enabled fullscreen button this session ("auto"); rules come first
+│   └── Zoom button but no fullscreen button (a browser's pop-up window, News) -> follows settings.non_fullscreen_windows: tiles ("tile" default), floats ("float"), or floats only if its app has shown a window with an enabled fullscreen button this session ("auto"); rules come first, and a rule with fullscreen = false picks out only such windows
 ├── Window closes, moves away, or floats -> its slot retires, siblings reflow
 │   ├── In dwindle -> auto-chosen splits inside the space that grew re-orient outermost first to their new longer side (order and weights kept; user-arranged splits and legacy splits without a recorded origin keep their direction, and when such a split, root or nested, is left with one tile the next new tile joins it in that direction, #507, #611)
 │   ├── Close and open seen together in dwindle -> the new tile splits the survivor by the space it has after the close, not its earlier minimum-size fit (#599)
@@ -237,10 +237,15 @@ so a full queue fails that command with `Input queue full; command was not queue
   pop-up window but tiles News, and keeps floating them after the app's main window closes; a rule
   wins, and a float set by hand under a `tile` rule survives a restart; changing the setting leaves
   tiles alone and tiles its own floats again, also after a restart or a recalled placement; and its
-  floats can be tiled by hand. `src/macos/tests.rs`
-  `zoom_only_windows_are_told_apart_from_main_windows_and_dialogs` covers the title-bar
-  classification, `src/config/choices.rs`, `src/cli/tests/config.rs` and `agent/src/rules/tests.rs`
-  the setting's parsing, `spaceman config` and Settings round trips.
+  floats can be tiled by hand. A `fullscreen = false` rule floats only its app's windows that can't
+  go full screen, and as a `route` takes every such window; `fullscreen = true` is rejected.
+  `src/macos/tests.rs` `zoom_only_windows_are_told_apart_from_main_windows_and_dialogs` covers the
+  title-bar classification, `src/config/choices.rs`, `src/cli/tests/config.rs` and
+  `agent/src/rules/tests.rs` the setting's parsing, `spaceman config` and Settings round trips;
+  `src/cli/tests/rules.rs` `rules_add_writes_a_fullscreen_false_rule_and_lists_it_back` and
+  `agent/src/rules/filters_tests.rs`
+  `a_fullscreen_false_rule_is_never_taken_for_the_apps_every_window_rule` cover the rule matcher in
+  the CLI and Settings.
 - `src/reconcile/tests.rs` `finder_tab_replacement_keeps_its_slot_and_place_in_the_row`: a
   non-Ghostty tab change keeps the tile's slot and order.
 - `src/app/tests/reported/float_native_tab.rs`: the incoming tab of a floated group keeps the

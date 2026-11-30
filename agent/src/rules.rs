@@ -35,13 +35,16 @@ pub struct Rule {
     pub title: Option<String>,
     /// A case-insensitive title substring the rule requires, as written in config.toml.
     pub title_contains: Option<String>,
+    /// `fullscreen = false`: the rule is only for windows that can't go full screen.
+    pub zoom_only: bool,
     pub place: Place,
 }
 
 impl Rule {
-    /// Whether the rule covers every window of its app rather than only some titles.
+    /// Whether the rule covers every window of its app rather than only some titles, or only
+    /// the windows that can't go full screen.
     pub fn app_wide(&self) -> bool {
-        self.title.is_none() && self.title_contains.is_none()
+        self.title.is_none() && self.title_contains.is_none() && !self.zoom_only
     }
 
     /// The title filter as written, exact or substring, for display.
@@ -193,6 +196,7 @@ impl Doc {
             rule.bundle_id == expected.bundle_id
                 && rule.title == expected.title
                 && rule.title_contains == expected.title_contains
+                && rule.zoom_only == expected.zoom_only
                 && rule.place == expected.place
         };
         if rules.get(expected.index).is_some_and(same_rule) {
@@ -496,6 +500,7 @@ fn read_rule(index: usize, table: &dyn TableLike) -> Option<Rule> {
         bundle_id: string(table, "bundle_id"),
         title: string(table, "title"),
         title_contains: string(table, "title_contains"),
+        zoom_only: table.get("fullscreen").and_then(Item::as_bool) == Some(false),
         place,
     })
 }

@@ -405,9 +405,16 @@ fn a_second_rule_for_an_app_takes_a_title_filter_that_starts_blank() {
     ui.title_filter = rune::TextEdit::new("Docs");
     ui.commit_filter();
     assert!(ui.sheet.is_none());
-    let docs = ui.doc.rule_matching(SAFARI, Some("docs"), None).unwrap();
+    let docs = ui
+        .doc
+        .rule_matching(SAFARI, Some("docs"), false, None)
+        .unwrap();
     assert_eq!(docs.place, two);
-    assert!(ui.doc.rule_matching(SAFARI, Some("Claude"), None).is_none());
+    assert!(
+        ui.doc
+            .rule_matching(SAFARI, Some("Claude"), false, None)
+            .is_none()
+    );
 
     // Clearing it would collide with the every-window rule: the sheet stays, the file too.
     ui.edit_filter(&docs);

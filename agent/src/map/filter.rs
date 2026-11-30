@@ -33,7 +33,8 @@ impl FilterDraft {
     /// sheet won't add it.
     fn taken(&self, doc: &Doc, filter: Option<&str>) -> Option<Rule> {
         let except = self.editing.as_ref().map(|rule| rule.index);
-        doc.rule_matching(&self.bundle_id, filter, except)
+        let zoom_only = self.editing.as_ref().is_some_and(|rule| rule.zoom_only);
+        doc.rule_matching(&self.bundle_id, filter, zoom_only, except)
     }
 }
 

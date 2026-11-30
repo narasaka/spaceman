@@ -376,6 +376,9 @@ pub(crate) struct RuleDoc {
     pub title: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub title_contains: Option<String>,
+    /// `false`: only windows that can't go full screen.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fullscreen: Option<bool>,
     pub action: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub workspace: Option<WorkspaceId>,
@@ -427,6 +430,8 @@ pub(crate) struct RuleView {
     pub title: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub title_contains: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fullscreen: Option<bool>,
     pub action: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub workspace: Option<WorkspaceId>,
@@ -441,6 +446,7 @@ impl RuleView {
             bundle_id: rule.bundle_id.clone(),
             title: rule.title.clone(),
             title_contains: rule.title_contains.clone(),
+            fullscreen: rule.fullscreen,
             action: rule.action.clone(),
             workspace: rule.workspace,
             windows: rule.windows,
@@ -663,6 +669,9 @@ pub(crate) fn format_rule_summary(rule: &RuleDoc) -> String {
     }
     if let Some(part) = &rule.title_contains {
         matchers.push(format!("title_contains={part:?}"));
+    }
+    if let Some(fullscreen) = rule.fullscreen {
+        matchers.push(format!("fullscreen={fullscreen}"));
     }
     let target = match (rule.action.as_str(), rule.workspace) {
         ("route", Some(workspace)) => format!("workspace {workspace}"),
