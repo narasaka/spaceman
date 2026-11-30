@@ -78,6 +78,7 @@ impl<B: WorkspaceBackend> WorkspaceRuntime<B> {
             id: window.clone(),
             frame,
             resizable: true,
+            chrome: crate::WindowChrome::Other,
             title,
             document: None,
         };

@@ -4,7 +4,7 @@ use serde::Serialize;
 use spaceman::{
     config::{
         HudPosition, HudStyle, LabFeature, LayoutMode, MenuBarIcon, MouseFollowsFocus,
-        UpdateChannel, load_path,
+        NonFullscreenWindows, UpdateChannel, load_path,
     },
     spacing::{self, SpacingKey},
 };
@@ -64,6 +64,7 @@ enum SettingKey {
     TrackpadSwipe,
     MenuBarIcon,
     PauseOnBuiltinDisplay,
+    NonFullscreenWindows,
     Outer,
     Spacing(SpacingKey),
 }
@@ -80,12 +81,13 @@ impl SettingKey {
             "trackpad_swipe" => Ok(Self::TrackpadSwipe),
             "menu_bar_icon" => Ok(Self::MenuBarIcon),
             "pause_on_builtin_display" => Ok(Self::PauseOnBuiltinDisplay),
+            "non_fullscreen_windows" => Ok(Self::NonFullscreenWindows),
             spacing::OUTER => Ok(Self::Outer),
             other => SpacingKey::parse(other).map(Self::Spacing).ok_or_else(|| {
                 format!(
                     "unknown setting {raw:?}; valid keys: hud, hud_style, hud_position, layout, \
                      update_channel, mouse_follows_focus, trackpad_swipe, menu_bar_icon, \
-                     pause_on_builtin_display, gaps.inner, gaps.outer, gaps.top, gaps.bottom, \
+                     pause_on_builtin_display, non_fullscreen_windows, gaps.inner, gaps.outer, gaps.top, gaps.bottom, \
                      gaps.left, gaps.right, single_window_max_width, single_window_max_height"
                 )
             }),
@@ -103,6 +105,7 @@ impl SettingKey {
             Self::TrackpadSwipe => "trackpad_swipe",
             Self::MenuBarIcon => "menu_bar_icon",
             Self::PauseOnBuiltinDisplay => "pause_on_builtin_display",
+            Self::NonFullscreenWindows => "non_fullscreen_windows",
             Self::Outer => spacing::OUTER,
             Self::Spacing(key) => key.path(),
         }
@@ -159,6 +162,10 @@ impl SettingKey {
                 let on = settings.effective_pause_on_builtin_display();
                 (on.to_string(), serde_json::Value::Bool(on))
             }
+            Self::NonFullscreenWindows => {
+                let mode = settings.effective_non_fullscreen_windows().as_str();
+                (mode.to_owned(), serde_json::Value::String(mode.to_owned()))
+            }
             Self::Outer => {
                 let value = settings.effective_outer();
                 (value.to_string(), serde_json::Value::from(value))
@@ -182,6 +189,7 @@ impl SettingKey {
             Self::TrackpadSwipe => settings.trackpad_swipe.is_some(),
             Self::MenuBarIcon => settings.menu_bar_icon.is_some(),
             Self::PauseOnBuiltinDisplay => settings.pause_on_builtin_display.is_some(),
+            Self::NonFullscreenWindows => settings.non_fullscreen_windows.is_some(),
             Self::Outer => settings.gaps.outer.is_some(),
             Self::Spacing(key) => settings.has_spacing(key),
         }
@@ -199,6 +207,7 @@ impl SettingKey {
             Self::TrackpadSwipe => settings.trackpad_swipe = None,
             Self::MenuBarIcon => settings.menu_bar_icon = None,
             Self::PauseOnBuiltinDisplay => settings.pause_on_builtin_display = None,
+            Self::NonFullscreenWindows => settings.non_fullscreen_windows = None,
             Self::Outer => settings.gaps.outer = None,
             Self::Spacing(key) => settings.clear_spacing(key),
         }
@@ -383,6 +392,7 @@ enum SettingValue {
     TrackpadSwipe(bool),
     MenuBarIcon(MenuBarIcon),
     PauseOnBuiltinDisplay(bool),
+    NonFullscreenWindows(NonFullscreenWindows),
     Outer(i64),
     Spacing(SpacingKey, i64),
     Lab(LabFeature, bool),
@@ -454,6 +464,13 @@ impl SettingValue {
                     "invalid value for pause_on_builtin_display: expected 'true' or 'false', got {raw_value:?}"
                 )),
             },
+            SettingKey::NonFullscreenWindows => NonFullscreenWindows::parse(raw_value)
+                .map(Self::NonFullscreenWindows)
+                .ok_or_else(|| {
+                    format!(
+                        "invalid value for non_fullscreen_windows: expected 'tile', 'float', or 'auto', got {raw_value:?}"
+                    )
+                }),
             SettingKey::Outer => {
                 let parsed = parse_points(key, raw_value)?;
                 spacing::check_outer(parsed)?;
@@ -543,6 +560,13 @@ fn run_set(args: &[&str], path_override: Option<&Path>) -> Result<String, String
                 (
                     format!("set pause_on_builtin_display = {parsed}"),
                     serde_json::Value::Bool(parsed),
+                )
+            }
+            SettingValue::NonFullscreenWindows(parsed) => {
+                doc.settings.non_fullscreen_windows = Some(parsed);
+                (
+                    format!("set non_fullscreen_windows = {}", parsed.as_str()),
+                    serde_json::Value::String(parsed.as_str().to_owned()),
                 )
             }
             SettingValue::Outer(parsed) => {

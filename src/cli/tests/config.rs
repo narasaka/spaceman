@@ -161,6 +161,52 @@ fn config_gets_sets_and_shows_mouse_follows_focus() {
 }
 
 #[test]
+fn config_gets_sets_and_resets_non_fullscreen_windows() {
+    let temp = TempConfig::new("config-non-fullscreen");
+    assert_eq!(
+        temp.run(&["config", "get", "non_fullscreen_windows"])
+            .stdout
+            .as_deref(),
+        Some("tile")
+    );
+    let set = temp.run(&["config", "set", "non_fullscreen_windows", "auto"]);
+    assert_eq!(set.exit_code, 0);
+    assert_eq!(
+        set.stdout.as_deref(),
+        Some("set non_fullscreen_windows = auto")
+    );
+    assert_eq!(
+        Config::parse(&temp.read())
+            .unwrap()
+            .non_fullscreen_windows(),
+        spaceman::config::NonFullscreenWindows::Auto
+    );
+    let show: Value = serde_json::from_str(
+        temp.run(&["config", "show", "--json"])
+            .stdout
+            .as_deref()
+            .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(show["settings"]["non_fullscreen_windows"], "auto");
+
+    let bad = temp.run(&["config", "set", "non_fullscreen_windows", "pin"]);
+    assert_eq!(bad.exit_code, 1);
+    assert!(
+        bad.stderr
+            .unwrap()
+            .contains("expected 'tile', 'float', or 'auto'")
+    );
+
+    assert_eq!(
+        temp.run(&["config", "reset", "non_fullscreen_windows"])
+            .exit_code,
+        0
+    );
+    assert!(!temp.read().contains("non_fullscreen_windows"));
+}
+
+#[test]
 fn config_gets_sets_and_resets_hud_position() {
     let temp = TempConfig::new("config-hud-position");
     temp.write("# Mine.\nversion = 1\n[settings]\nhud_style = \"layouts\"\n");

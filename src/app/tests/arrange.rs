@@ -33,6 +33,7 @@ fn desktop(apps: &[OpenApp<'_>]) -> FakeBackend {
                 id: window,
                 frame: *frame,
                 resizable: true,
+                chrome: crate::WindowChrome::Other,
                 title: Some(TITLE.into()),
                 document: None,
             });

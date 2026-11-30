@@ -146,6 +146,7 @@ mod tests {
                 height: 400,
             },
             resizable: true,
+            chrome: crate::WindowChrome::Other,
             title: None,
             document: None,
         }

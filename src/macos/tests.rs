@@ -10,7 +10,7 @@ use super::{
         windows_reaching_point,
     },
     classify::{
-        DialogHint, TitleBar, TitleButton, is_dialog, is_file_panel_identifier, is_ignored,
+        DialogHint, TitleBar, TitleButton, chrome, is_dialog, is_file_panel_identifier, is_ignored,
     },
     events::running_application_instances,
     frontmost_application, is_process_incarnation_running, process_start_time, same_launch,
@@ -74,6 +74,29 @@ fn primary_windows_without_a_working_fullscreen_button_still_tile() {
         bar(Absent, Enabled, true),
         default_only
     ));
+}
+
+#[test]
+fn zoom_only_windows_are_told_apart_from_main_windows_and_dialogs() {
+    use crate::WindowChrome::{Fullscreen, Other, ZoomOnly};
+    use TitleButton::{Absent, Disabled, Enabled};
+    // A browser's main window, measured in Ardia.
+    assert_eq!(
+        chrome(false, false, bar(Enabled, Enabled, true)),
+        Fullscreen
+    );
+    // Little Ardia, and News, Podcasts or Phone: the same buttons but no fullscreen one.
+    assert_eq!(chrome(false, false, bar(Absent, Enabled, true)), ZoomOnly);
+    // A disabled fullscreen button (an attached sheet, FaceTime's portrait window) is neither.
+    assert_eq!(chrome(false, false, bar(Disabled, Disabled, true)), Other);
+    assert_eq!(chrome(false, false, bar(Disabled, Enabled, true)), Other);
+    // A borderless window, an accessory app's window, and a dialog.
+    assert_eq!(chrome(false, false, bar(Absent, Absent, false)), Other);
+    assert_eq!(chrome(false, false, bar(Absent, Enabled, false)), Other);
+    assert_eq!(chrome(true, false, bar(Absent, Enabled, true)), Other);
+    assert_eq!(chrome(true, false, bar(Enabled, Enabled, true)), Fullscreen);
+    assert_eq!(chrome(false, true, bar(Absent, Enabled, true)), Other);
+    assert_eq!(chrome(false, true, bar(Enabled, Enabled, true)), Other);
 }
 
 #[test]

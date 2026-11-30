@@ -21,6 +21,7 @@ fn observe(windows: &[&crate::PhysicalWindowId]) -> crate::NativeObservation {
             id: (*window).clone(),
             frame: crate::Rect::default(),
             resizable: true,
+            chrome: crate::WindowChrome::Other,
             title: None,
             document: None,
         };

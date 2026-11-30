@@ -22,6 +22,7 @@ mod minimums;
 mod move_handoff;
 mod move_tab;
 mod move_workspace;
+mod non_fullscreen;
 mod ordered_out;
 mod parking;
 mod physical_displays;
@@ -261,6 +262,7 @@ impl FakeBackend {
                     id: window.clone(),
                     frame,
                     resizable: true,
+                    chrome: crate::WindowChrome::Other,
                     title: None,
                     document: None,
                 });
@@ -846,6 +848,7 @@ fn observation_for_windows(
                     id: window.clone(),
                     frame: *frame,
                     resizable: true,
+                    chrome: crate::WindowChrome::Other,
                     title: None,
                     document: None,
                 })
@@ -877,6 +880,7 @@ fn benchmark_backend(window_count: u32) -> FakeBackend {
             id: window,
             frame,
             resizable: true,
+            chrome: crate::WindowChrome::Other,
             title: None,
             document: None,
         });

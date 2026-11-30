@@ -1,4 +1,5 @@
-//! Layout pane: one gap for everything by default, or the space between tiled windows and each
+//! Layout pane: how new windows split the workspace and whether windows that can't go full
+//! screen tile, one gap for everything by default, or the space between tiled windows and each
 //! screen edge on its own, and the width (and, with its Lab, the height) a lone window keeps on a
 //! wide display, under a live miniature of the result.
 
@@ -8,7 +9,7 @@ mod slider;
 use rune::{El, Tx, icon, text};
 use rune_kit::SegmentedControl;
 use spaceman::{
-    config::{LabFeature, LayoutMode},
+    config::{LabFeature, LayoutMode, NonFullscreenWindows},
     spacing::{Spacing, SpacingKey},
 };
 
@@ -36,6 +37,57 @@ fn layout_mode_index(mode: LayoutMode) -> usize {
         .iter()
         .position(|(_, candidate)| *candidate == mode)
         .unwrap_or(0)
+}
+
+/// `settings.non_fullscreen_windows`, each with what it does to a browser's pop-up window and to
+/// an app such as News whose windows can't go full screen either.
+const NON_FULLSCREEN_MODES: [(&str, NonFullscreenWindows, &str); 3] = [
+    (
+        "Tile",
+        NonFullscreenWindows::Tile,
+        "Pop-up windows and apps like News tile",
+    ),
+    (
+        "Float",
+        NonFullscreenWindows::Float,
+        "Pop-up windows and apps like News float",
+    ),
+    (
+        "Auto",
+        NonFullscreenWindows::Auto,
+        "Pop-up windows float; apps like News tile",
+    ),
+];
+
+fn non_fullscreen_index(mode: NonFullscreenWindows) -> usize {
+    NON_FULLSCREEN_MODES
+        .iter()
+        .position(|(_, candidate, _)| *candidate == mode)
+        .unwrap_or(0)
+}
+
+/// Whether a window that can zoom but can't go full screen tiles, floats, or floats only when its
+/// app has a window that can.
+fn non_fullscreen_row(ui: &Ui, p: Paint) -> El {
+    let selected = non_fullscreen_index(ui.doc.non_fullscreen_windows());
+    controls::setting_row(
+        p,
+        "non-fullscreen",
+        "Windows that can't go full screen",
+        Some((NON_FULLSCREEN_MODES[selected].2.to_owned(), p.muted())),
+        SegmentedControl::new(
+            &NON_FULLSCREEN_MODES.map(|(label, _, _)| label.to_owned()),
+            Some(selected),
+        )
+        .fit()
+        .on_pick(|ui: &mut Ui, index, _: &mut Tx| {
+            if let Some((_, mode, _)) = NON_FULLSCREEN_MODES.get(index) {
+                ui.edit(|doc| doc.set_non_fullscreen_windows(*mode));
+            }
+        })
+        .build(p.k)
+        .key("non-fullscreen-picker"),
+    )
 }
 
 /// Every gap at once: between windows and all four screen edges. It reads the gap between
@@ -139,24 +191,27 @@ pub fn pane(ui: &Ui, p: Paint) -> El {
     let new_windows = controls::card(
         p,
         "new-windows-card",
-        vec![controls::setting_row(
-            p,
-            "new-windows",
-            "New windows",
-            None,
-            SegmentedControl::new(
-                &LAYOUT_MODES.map(|(label, _)| label.to_owned()),
-                Some(layout_mode_index(layout)),
-            )
-            .fit()
-            .on_pick(|ui: &mut Ui, index, _: &mut Tx| {
-                if let Some((_, mode)) = LAYOUT_MODES.get(index) {
-                    ui.edit(|doc| doc.set_layout(*mode));
-                }
-            })
-            .build(p.k)
-            .key("layout-mode-picker"),
-        )],
+        vec![
+            controls::setting_row(
+                p,
+                "new-windows",
+                "New windows",
+                None,
+                SegmentedControl::new(
+                    &LAYOUT_MODES.map(|(label, _)| label.to_owned()),
+                    Some(layout_mode_index(layout)),
+                )
+                .fit()
+                .on_pick(|ui: &mut Ui, index, _: &mut Tx| {
+                    if let Some((_, mode)) = LAYOUT_MODES.get(index) {
+                        ui.edit(|doc| doc.set_layout(*mode));
+                    }
+                })
+                .build(p.k)
+                .key("layout-mode-picker"),
+            ),
+            non_fullscreen_row(ui, p),
+        ],
     );
     // A deep link to the gaps lights every row of their card.
     let gap_rows = gap_rows(p, &spacing, open)

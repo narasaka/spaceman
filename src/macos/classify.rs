@@ -80,3 +80,23 @@ pub(super) fn is_dialog(accessory: bool, modal: bool, bar: TitleBar, hint: Dialo
     }
     bar.close && !bar.is_primary()
 }
+
+/// What a window that is not a dialog reports as its [`crate::WindowChrome`]: an enabled
+/// fullscreen button, or a regular application's closable window that can zoom but has no
+/// fullscreen button at all. A disabled fullscreen button (an attached sheet, FaceTime's
+/// portrait window) is neither.
+pub(super) fn chrome(accessory: bool, dialog: bool, bar: TitleBar) -> crate::WindowChrome {
+    if dialog {
+        crate::WindowChrome::Other
+    } else if bar.fullscreen == TitleButton::Enabled {
+        crate::WindowChrome::Fullscreen
+    } else if !accessory
+        && bar.close
+        && bar.fullscreen == TitleButton::Absent
+        && bar.zoom == TitleButton::Enabled
+    {
+        crate::WindowChrome::ZoomOnly
+    } else {
+        crate::WindowChrome::Other
+    }
+}

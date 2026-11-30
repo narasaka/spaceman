@@ -37,7 +37,10 @@ on an attached display, and expose a settable position. Standard windows with a 
 `window-decoration = false`) and a settable size can tile. A regular application's fullscreen button
 may be disabled (as while a window shows a sheet), and a window without one tiles when its zoom
 button is enabled: SwiftUI and scene-based windows such as FaceTime, Phone, News, Podcasts, Games,
-Shortcuts, System Settings and Finder's Get Info expose no fullscreen button. Windows that keep
+Shortcuts, System Settings and Finder's Get Info expose no fullscreen button, and neither do some
+browsers' pop-up windows; `settings.non_fullscreen_windows` floats these instead, every one or only
+those of apps that also show a window with a fullscreen button (see
+[Configuration](configuration.md#windows-that-cant-go-full-screen)). Windows that keep
 their own aspect ratio (FaceTime) fill their tile along one side and leave the rest of it empty.
 Modal windows, AppKit Open/Save file panels (`AXIdentifier` `open-panel` / `save-panel`),
 windows exposing a cancel button (`AXCancelButton`), buttonless windows exposing a default button

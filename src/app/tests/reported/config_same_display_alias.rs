@@ -77,6 +77,7 @@ fn configured_rig(
                     title: None,
                     document: None,
                     resizable: true,
+                    chrome: crate::WindowChrome::Other,
                 })
                 .collect(),
         });

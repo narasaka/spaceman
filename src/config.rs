@@ -7,7 +7,7 @@ mod choices;
 mod disposition;
 mod labs;
 mod write;
-pub use choices::{MenuBarIcon, MouseFollowsFocus};
+pub use choices::{MenuBarIcon, MouseFollowsFocus, NonFullscreenWindows};
 pub use disposition::{DispositionPatch, Management};
 pub use labs::{LabFeature, LabsConfig};
 pub use write::{
@@ -31,6 +31,7 @@ struct AppSettings {
     trackpad_swipe: bool,
     menu_bar_icon: MenuBarIcon,
     pause_on_builtin_display: bool,
+    non_fullscreen_windows: NonFullscreenWindows,
     spacing: Spacing,
 }
 
@@ -46,6 +47,7 @@ impl Default for AppSettings {
             trackpad_swipe: true,
             menu_bar_icon: MenuBarIcon::default(),
             pause_on_builtin_display: false,
+            non_fullscreen_windows: NonFullscreenWindows::default(),
             spacing: Spacing::default(),
         }
     }
@@ -280,6 +282,8 @@ struct RawSettings {
     #[serde(default)]
     pause_on_builtin_display: bool,
     #[serde(default)]
+    non_fullscreen_windows: NonFullscreenWindows,
+    #[serde(default)]
     single_window_max_width: i64,
     #[serde(default)]
     single_window_max_height: i64,
@@ -301,6 +305,7 @@ impl Default for RawSettings {
             trackpad_swipe: true,
             menu_bar_icon: MenuBarIcon::default(),
             pause_on_builtin_display: false,
+            non_fullscreen_windows: NonFullscreenWindows::default(),
             single_window_max_width: 0,
             single_window_max_height: 0,
             workspace_order: Vec::new(),
@@ -461,6 +466,7 @@ impl Config {
                 trackpad_swipe: raw.settings.trackpad_swipe,
                 menu_bar_icon: raw.settings.menu_bar_icon,
                 pause_on_builtin_display: raw.settings.pause_on_builtin_display,
+                non_fullscreen_windows: raw.settings.non_fullscreen_windows,
                 spacing: raw.settings.spacing()?,
             },
             labs: raw.labs,
@@ -535,6 +541,11 @@ impl Config {
     #[must_use]
     pub const fn pause_on_builtin_display(&self) -> bool {
         self.settings.pause_on_builtin_display
+    }
+
+    #[must_use]
+    pub const fn non_fullscreen_windows(&self) -> NonFullscreenWindows {
+        self.settings.non_fullscreen_windows
     }
 
     /// How many fingers the workspace swipe takes: three, or four with

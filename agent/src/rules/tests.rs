@@ -264,6 +264,26 @@ fn mouse_follows_focus_round_trips_preserving_comments_and_leaves_off_out() {
 }
 
 #[test]
+fn non_fullscreen_windows_round_trips_and_leaves_tile_out() {
+    use spaceman::config::{Config, NonFullscreenWindows};
+    let mut doc = Doc::parse(SOURCE);
+    assert_eq!(doc.non_fullscreen_windows(), NonFullscreenWindows::Tile);
+    doc.set_non_fullscreen_windows(NonFullscreenWindows::Auto);
+    assert_eq!(doc.non_fullscreen_windows(), NonFullscreenWindows::Auto);
+    let auto = doc.source();
+    assert!(auto.contains("non_fullscreen_windows = \"auto\""));
+    assert!(auto.contains("# OpenCode Browser's agent window."));
+    assert_eq!(
+        Config::parse(&auto).unwrap().non_fullscreen_windows(),
+        NonFullscreenWindows::Auto
+    );
+
+    doc.set_non_fullscreen_windows(NonFullscreenWindows::Tile);
+    assert_eq!(doc.non_fullscreen_windows(), NonFullscreenWindows::Tile);
+    assert!(!doc.source().contains("[settings]"));
+}
+
+#[test]
 fn spacing_round_trips_and_leaves_the_file_as_it_was() {
     use spaceman::{config::Config, spacing::Spacing};
     let mut doc = Doc::parse(SOURCE);

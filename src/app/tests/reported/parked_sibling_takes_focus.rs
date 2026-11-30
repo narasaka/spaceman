@@ -41,6 +41,7 @@ fn app(pid: i32, windows: &[(u32, crate::Rect)]) -> crate::AppObservation {
                 id: win(pid, *id),
                 frame: *frame,
                 resizable: true,
+                chrome: crate::WindowChrome::Other,
                 title: None,
                 document: None,
             })

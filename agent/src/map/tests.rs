@@ -80,6 +80,7 @@ fn rules_map_includes_workspace_10_by_default_and_once_when_referenced() {
             height: 600,
         },
         resizable: true,
+        chrome: spaceman::WindowChrome::Other,
         title: None,
         document: None,
     };
@@ -299,6 +300,7 @@ fn disposition(doc: &Doc, bundle_id: &str) -> spaceman::config::WindowDispositio
             height: 600,
         },
         resizable: true,
+        chrome: spaceman::WindowChrome::Other,
         title: None,
         document: None,
     };

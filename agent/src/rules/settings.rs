@@ -1,7 +1,8 @@
 //! `[settings]` and `[labs]` scalar accessors on `Doc`.
 
 use spaceman::config::{
-    HudPosition, HudStyle, LabFeature, LayoutMode, MenuBarIcon, MouseFollowsFocus, UpdateChannel,
+    HudPosition, HudStyle, LabFeature, LayoutMode, MenuBarIcon, MouseFollowsFocus,
+    NonFullscreenWindows, UpdateChannel,
 };
 use toml_edit::{Item, Table, value};
 
@@ -75,6 +76,25 @@ impl Doc {
         self.set_setting(
             "layout",
             (mode != LayoutMode::default()).then(|| value(mode.as_str())),
+        );
+    }
+
+    /// What happens to windows that can zoom but can't go full screen, from
+    /// `settings.non_fullscreen_windows` (defaults to tile).
+    pub fn non_fullscreen_windows(&self) -> NonFullscreenWindows {
+        self.doc
+            .get("settings")
+            .and_then(Item::as_table_like)
+            .and_then(|table| table.get("non_fullscreen_windows"))
+            .and_then(Item::as_str)
+            .and_then(NonFullscreenWindows::parse)
+            .unwrap_or_default()
+    }
+
+    pub fn set_non_fullscreen_windows(&mut self, mode: NonFullscreenWindows) {
+        self.set_setting(
+            "non_fullscreen_windows",
+            (mode != NonFullscreenWindows::default()).then(|| value(mode.as_str())),
         );
     }
 

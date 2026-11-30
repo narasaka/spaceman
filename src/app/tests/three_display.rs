@@ -67,6 +67,7 @@ fn seen(id: u32, frame: crate::Rect) -> crate::AppObservation {
             id: win(id),
             frame,
             resizable: true,
+            chrome: crate::WindowChrome::Other,
             title: None,
             document: None,
         }],

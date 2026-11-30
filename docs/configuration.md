@@ -51,6 +51,7 @@ mouse_follows_focus = "off"           # optional (default: "off"); or "display",
 trackpad_swipe = true                 # optional (default: true); read only with [labs] swipe_switch
 menu_bar_icon = "full"                # optional (default: "full"); or "compact", "off"; read only with [labs] menu_bar_icon_style
 pause_on_builtin_display = false      # optional (default: false); auto-pause on built-in display, resume on external
+non_fullscreen_windows = "tile"       # optional (default: "tile"); or "float", "auto"
 single_window_max_width = 0           # optional (default: 0, off); or 320 through 16384 points
 single_window_max_height = 0          # optional (default: 0, off); or 320 through 16384 points; read only with [labs] single_window_height
 workspace_order = []                  # optional (default: []); workspaces listed first, in this order
@@ -244,6 +245,35 @@ spaceman config reset layout
 Settings › Layout edits `settings.layout` under **New windows** over a live miniature preview that
 switches between Dwindle and Columns. Changing it reloads immediately for newly opened windows
 without rearranging existing workspaces.
+
+## Windows That Can't Go Full Screen
+
+Some windows have a close button and a zoom button but no fullscreen button: a browser's pop-up
+window (such as Little Ardia), an inspector such as Finder's Get Info, and every window of SwiftUI
+apps such as News, Podcasts, Phone and Shortcuts. `settings.non_fullscreen_windows` decides what
+happens to them:
+
+- `"tile"` (the default): they tile like any other window.
+- `"float"`: they float at their own size.
+- `"auto"`: they float when their app has shown a window with an enabled fullscreen button since
+  Spaceman started, as a browser has, and tile otherwise, as News does. Once a window floats this
+  way it stays floating after its app's main window closes. A pop-up window that opens before its
+  app has shown a main window in this session still tiles.
+
+Rules come first: a `tile` rule for News keeps it tiled under `"float"`, and a `float` rule floats
+an app's windows under `"tile"`. Changing the setting leaves windows that already hold a tile where
+they are; it applies to windows as they open, and returning to `"tile"` tiles the windows it
+floated. A window it floats can still be tiled by hand with Toggle Float. Windows whose fullscreen
+button is disabled for now (one showing a sheet, or FaceTime's portrait window) are not affected.
+
+```sh
+spaceman config set non_fullscreen_windows auto
+spaceman config get non_fullscreen_windows
+spaceman config reset non_fullscreen_windows
+```
+
+Settings › Layout edits the same setting under **New windows** as **Windows that can't go full
+screen**.
 
 ## Gaps, Screen Edges, and Single-Window Width
 

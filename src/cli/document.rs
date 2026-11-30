@@ -9,7 +9,8 @@ use spaceman::{
     DisplaySelector, WorkspaceId, Workspaces,
     config::{
         Config, HudPosition, HudStyle, LabFeature, LayoutMode, MenuBarIcon, MouseFollowsFocus,
-        RouteWindows, UpdateChannel, config_path, lock_config, write_config_atomic,
+        NonFullscreenWindows, RouteWindows, UpdateChannel, config_path, lock_config,
+        write_config_atomic,
     },
     spacing::{Spacing, SpacingKey, check_outer},
 };
@@ -195,6 +196,8 @@ pub(crate) struct SettingsDoc {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pause_on_builtin_display: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub non_fullscreen_windows: Option<NonFullscreenWindows>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub single_window_max_width: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub single_window_max_height: Option<i64>,
@@ -244,6 +247,7 @@ impl SettingsDoc {
             && self.trackpad_swipe.is_none()
             && self.menu_bar_icon.is_none()
             && self.pause_on_builtin_display.is_none()
+            && self.non_fullscreen_windows.is_none()
             && self.single_window_max_width.is_none()
             && self.single_window_max_height.is_none()
             && self.workspace_order.is_none()
@@ -357,6 +361,10 @@ impl SettingsDoc {
     pub(crate) fn effective_pause_on_builtin_display(&self) -> bool {
         self.pause_on_builtin_display.unwrap_or(false)
     }
+
+    pub(crate) fn effective_non_fullscreen_windows(&self) -> NonFullscreenWindows {
+        self.non_fullscreen_windows.unwrap_or_default()
+    }
 }
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
@@ -394,6 +402,7 @@ pub(crate) struct EffectiveSettings {
     pub trackpad_swipe: bool,
     pub menu_bar_icon: &'static str,
     pub pause_on_builtin_display: bool,
+    pub non_fullscreen_windows: &'static str,
     pub single_window_max_width: i32,
     pub single_window_max_height: i32,
     pub workspace_order: Vec<WorkspaceId>,
@@ -492,6 +501,7 @@ impl ConfigDoc {
             trackpad_swipe: self.settings.effective_trackpad_swipe(),
             menu_bar_icon: self.settings.effective_menu_bar_icon().as_str(),
             pause_on_builtin_display: self.settings.effective_pause_on_builtin_display(),
+            non_fullscreen_windows: self.settings.effective_non_fullscreen_windows().as_str(),
             single_window_max_width: spacing.single_window_max_width,
             single_window_max_height: spacing.single_window_max_height,
             workspace_order: self.settings.workspace_order.clone().unwrap_or_default(),

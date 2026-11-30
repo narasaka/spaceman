@@ -50,6 +50,7 @@ fn app_obs(
                 id: (*window).clone(),
                 frame: *rect,
                 resizable: true,
+                chrome: crate::WindowChrome::Other,
                 title: None,
                 document: None,
             })

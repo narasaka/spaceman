@@ -98,6 +98,7 @@ fn window(app: &AppInstanceId, window_id: u32, frame: Rect) -> ObservedWindow {
         },
         frame,
         resizable: true,
+        chrome: crate::WindowChrome::Other,
         title: None,
         document: None,
     }

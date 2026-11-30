@@ -130,6 +130,7 @@ impl World {
                             frame: rt.backend.frames[&window],
                             id: window,
                             resizable: true,
+                            chrome: crate::WindowChrome::Other,
                             title: None,
                             document: None,
                         })

@@ -15,6 +15,9 @@ pub struct ObservedWindow {
     pub frame: Rect,
     #[serde(default = "default_true")]
     pub resizable: bool,
+    /// What the title bar offers. `settings.non_fullscreen_windows` reads it.
+    #[serde(default)]
+    pub chrome: WindowChrome,
     #[serde(skip)]
     pub title: Option<Arc<str>>,
     #[serde(skip)]
@@ -27,8 +30,24 @@ impl std::fmt::Debug for ObservedWindow {
             .field("id", &self.id)
             .field("frame", &self.frame)
             .field("resizable", &self.resizable)
+            .field("chrome", &self.chrome)
             .finish()
     }
+}
+
+/// What a manageable window's title bar offers, as far as tiling cares.
+#[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum WindowChrome {
+    /// Neither of the others, or not known: a dialog, a window whose fullscreen button is
+    /// disabled for now, or an observation recorded before Spaceman read the title bar.
+    #[default]
+    Other,
+    /// An enabled fullscreen button: an application's main window.
+    Fullscreen,
+    /// A close button and an enabled zoom button but no fullscreen button: a browser's
+    /// pop-up window, an inspector, or the main window of a SwiftUI app such as News.
+    ZoomOnly,
 }
 
 const fn default_true() -> bool {
@@ -63,6 +82,7 @@ mod tests {
                 height: 600,
             },
             resizable: false,
+            chrome: crate::WindowChrome::Other,
             title,
             document,
         };

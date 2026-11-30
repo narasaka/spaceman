@@ -62,7 +62,9 @@ pub mod workspace;
 pub use geometry::{Axis, Rect};
 pub use model::{AppInstanceId, BindingState, Model, PhysicalWindowId, Slot, SlotId};
 pub use navigation::{Direction, NavigationTile};
-pub use observation::{AppObservation, NativeObservation, ObservedApplication, ObservedWindow};
+pub use observation::{
+    AppObservation, NativeObservation, ObservedApplication, ObservedWindow, WindowChrome,
+};
 pub use reconcile::{
     Decision, Placement, Reconciliation, ReconciliationEvidence, Settings, reconcile,
 };

@@ -146,6 +146,7 @@ mod tests {
                         ..Rect::default()
                     },
                     resizable: true,
+                    chrome: crate::WindowChrome::Other,
                     title: None,
                     document: None,
                 }],
@@ -204,6 +205,7 @@ mod tests {
                         id: window.clone(),
                         frame: settings.output,
                         resizable: true,
+                        chrome: crate::WindowChrome::Other,
                         title: None,
                         document: None,
                     }],

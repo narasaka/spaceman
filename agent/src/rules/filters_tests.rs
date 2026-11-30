@@ -27,6 +27,7 @@ fn window(title: &str) -> ObservedWindow {
             height: 600,
         },
         resizable: true,
+        chrome: spaceman::WindowChrome::Other,
         title: Some(title.into()),
         document: None,
     }

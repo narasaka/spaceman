@@ -2,13 +2,14 @@
 //!
 //! Three sources say how a window is handled: the first matching user `[[rules]]` entry, the
 //! built-in defaults ([`crate::defaults`]), and the window's own traits (a fixed-size panel
-//! floats). Each is a [`DispositionPatch`] that may set how the window is managed and which
+//! floats, and so does a window that can't go full screen when
+//! `settings.non_fullscreen_windows` asks). Each is a [`DispositionPatch`] that may set how the window is managed and which
 //! workspace it opens on, independently. [`DispositionPatch::over`] merges them left-biased,
 //! field by field, so `rule.over(default).over(traits)` keeps the rule's choice wherever it
 //! made one and falls through to the default and then the traits elsewhere: a `route` rule
 //! for a utility that floats by default floats it on the routed workspace.
 
-use crate::WorkspaceId;
+use crate::{ObservedWindow, WorkspaceId};
 
 use super::{Config, WindowDisposition};
 
@@ -92,6 +93,29 @@ impl DispositionPatch {
 }
 
 impl Config {
+    /// What `window`'s own traits contribute under the rules and built-in defaults: a fixed size
+    /// floats it ([`DispositionPatch::traits`]), and so does `settings.non_fullscreen_windows`
+    /// for a window that can zoom but can't go full screen. `app_has_fullscreen` says whether
+    /// its app has shown a window that can this session. Neither unsettles a tile: a window
+    /// that holds one keeps it.
+    #[must_use]
+    pub fn traits(
+        &self,
+        window: &ObservedWindow,
+        app_has_fullscreen: bool,
+        tiled: bool,
+    ) -> DispositionPatch {
+        let shape = DispositionPatch::traits(window.resizable, tiled);
+        if tiled
+            || !self
+                .non_fullscreen_windows()
+                .floats(window.chrome, app_has_fullscreen)
+        {
+            return shape;
+        }
+        shape.over(DispositionPatch::managed(Management::Float))
+    }
+
     /// Whether any rule ignores windows. Built-in defaults never do.
     #[must_use]
     pub fn has_ignore_rules(&self) -> bool {

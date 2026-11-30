@@ -66,7 +66,7 @@ use ax::{
     window_server_windows,
 };
 use classify::{
-    DialogHint, TitleBar, TitleButton, is_dialog, is_file_panel_identifier, is_ignored,
+    DialogHint, TitleBar, TitleButton, chrome, is_dialog, is_file_panel_identifier, is_ignored,
 };
 use displays::main_output;
 use window_attributes::{WindowAttribute, WindowAttributes};
@@ -767,6 +767,7 @@ fn observe_window(
         bar.zoom = title_button(&attributes, WindowAttribute::ZoomButton);
     }
     let dialog = is_dialog(accessory, modal, bar, hint);
+    let chrome = chrome(accessory, dialog, bar);
     let resizable = !dialog
         && is_settable(window, "AXSize").map_err(|error| format!("AXSize settable: {error:?}"))?;
     let title = attributes
@@ -782,6 +783,7 @@ fn observe_window(
         id,
         frame,
         resizable,
+        chrome,
         title,
         document,
     }))

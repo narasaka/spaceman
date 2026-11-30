@@ -13,7 +13,8 @@ Automatic tiling                                        // tile.auto
 ├── New managed window -> follows settings.layout ("dwindle" default, or "columns")
 │   ├── dwindle -> splits the focused (or last) tile along its longer side (landscape: 1 | (2 / (3 | 4)); portrait: 1 / (2 | (3 / 4)))
 │   ├── columns -> joins the last focused tile’s split as a sibling, or the root without a surviving focus
-│   └── Creation or activation before the first visible frame -> briefly recheck for the foreground window
+│   ├── Creation or activation before the first visible frame -> briefly recheck for the foreground window
+│   └── Zoom button but no fullscreen button (a browser's pop-up window, News) -> follows settings.non_fullscreen_windows: tiles ("tile" default), floats ("float"), or floats only if its app has shown a window with an enabled fullscreen button this session ("auto"); rules come first
 ├── Window closes, moves away, or floats -> its slot retires, siblings reflow
 │   ├── In dwindle -> auto-chosen splits inside the space that grew re-orient outermost first to their new longer side (order and weights kept; user-arranged splits and legacy splits without a recorded origin keep their direction, and when such a split, root or nested, is left with one tile the next new tile joins it in that direction, #507, #611)
 │   ├── Close and open seen together in dwindle -> the new tile splits the survivor by the space it has after the close, not its earlier minimum-size fit (#599)
@@ -98,8 +99,8 @@ Keyboard: Option+H/J/K/L, Option+Shift+H/J/K/L, Option+`, Option+-, Option+=, Op
 Pointer:  drag a managed window (reorder/nest/move display), drag its edge (resize)
 CLI:      spaceman ctl focus | move-direction | resize shrink|grow|width|height | balance | layout | retile
 Shortcut: [shortcuts.bindings] can bind any of those, e.g. "ctrl+alt+w" = "resize width 1200"
-Settings: Settings › Layout -> New windows (Dwindle | Columns), Window gaps (Customize separately: Between windows, Screen edges, Top/Bottom/Left/Right edge), Wide displays: Single-window width (and, with Labs › Windows › Single-window height, Single-window height)
-Config:   spaceman config set layout dwindle|columns; spaceman config set gaps.inner|gaps.outer|gaps.top|gaps.bottom|gaps.left|gaps.right|single_window_max_width|single_window_max_height <points>
+Settings: Settings › Layout -> New windows (Dwindle | Columns), Windows that can't go full screen (Tile | Float | Auto), Window gaps (Customize separately: Between windows, Screen edges, Top/Bottom/Left/Right edge), Wide displays: Single-window width (and, with Labs › Windows › Single-window height, Single-window height)
+Config:   spaceman config set layout dwindle|columns; spaceman config set non_fullscreen_windows tile|float|auto; spaceman config set gaps.inner|gaps.outer|gaps.top|gaps.bottom|gaps.left|gaps.right|single_window_max_width|single_window_max_height <points>
 ```
 
 Input arriving while the worker is busy queues in order (up to 64); queued input is dropped on
@@ -231,6 +232,14 @@ so a full queue fails that command with `Input queue full; command was not queue
   `outer`'s fallback and its explicit edges, range errors and `spaceman config`;
   `agent/src/rules/tests.rs` covers Settings › Layout saves that keep comments, keep `outer` and
   its explicit zeros, and restore the file.
+- `src/app/tests/non_fullscreen.rs`: `settings.non_fullscreen_windows` tiles windows that can't go
+  full screen by default; `"float"` floats them at their own size; `"auto"` floats a browser's
+  pop-up window but tiles News, and keeps floating them after the app's main window closes; a rule
+  wins; changing the setting leaves tiles alone and tiles its own floats again; and its floats can
+  be tiled by hand. `src/macos/tests.rs`
+  `zoom_only_windows_are_told_apart_from_main_windows_and_dialogs` covers the title-bar
+  classification, `src/config/tests.rs`, `src/cli/tests/config.rs` and `agent/src/rules/tests.rs`
+  the setting's parsing, `spaceman config` and Settings round trips.
 - `src/reconcile/tests.rs` `finder_tab_replacement_keeps_its_slot_and_place_in_the_row`: a
   non-Ghostty tab change keeps the tile's slot and order.
 - `src/app/tests/reported/float_native_tab.rs`: the incoming tab of a floated group keeps the
@@ -319,7 +328,8 @@ so a full queue fails that command with `Input queue full; command was not queue
   ([known defect](fullscreen-layout.md#gotchas)).
 - Floating windows (rules, manual Toggle Float, modal windows, AppKit Open/Save panels,
   cancel-button or buttonless default-button dialogs, dialogs with a close button but
-  neither a fullscreen button nor an enabled zoom button, or non-resizable windows) are owned by a
+  neither a fullscreen button nor an enabled zoom button, non-resizable windows, or windows that
+  can zoom but can't go full screen when `settings.non_fullscreen_windows` floats them) are owned by a
   workspace (and can be moved between workspaces)
   but are never tiled or resized after they float. A manual first float lifts the window to a
   centered card (see `workspaces.md#ws.float`); a rule-floated or non-resizable window opens where

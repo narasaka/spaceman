@@ -65,6 +65,10 @@ pub(super) struct WorkspaceRuntime<B = MacWorkspaceBackend> {
     /// Where each window last floated, for Toggle Float to restore instead of
     /// lifting it again. In memory only: a closed window is pruned.
     pub(super) float_frames: HashMap<crate::PhysicalWindowId, crate::Rect>,
+    /// Bundle IDs that have shown a window that can go full screen this session, so
+    /// `settings.non_fullscreen_windows = "auto"` floats their zoom-only windows. Only grows,
+    /// so a window it floated never flips back to a tile when its app's main window closes.
+    pub(super) fullscreen_apps: HashSet<String>,
     /// Windows stale-parked recovery could not move, and when to try them again.
     pub(super) unmovable_stale: super::stale_parked::UnmovableStale,
     pub(super) config: Config,
@@ -404,6 +408,7 @@ impl<B: WorkspaceBackend> WorkspaceRuntime<B> {
             inaccessible_since: HashMap::new(),
             minimum_sizes: HashMap::new(),
             float_frames: HashMap::new(),
+            fullscreen_apps: HashSet::new(),
             unmovable_stale: super::stale_parked::UnmovableStale::default(),
             config,
             focus: super::focus::FocusTracker::with_fullscreen_restore(fullscreen_restore),

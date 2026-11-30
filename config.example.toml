@@ -29,6 +29,11 @@ update_channel = "stable"
 # connected, and resume automatically when an external display reconnects (default: false).
 # Desktop Macs with no built-in display are never auto-paused.
 pause_on_builtin_display = false
+# What happens to a window that can zoom but can't go full screen, such as a browser's
+# pop-up window or News: "tile" (default) tiles it, "float" floats it, and "auto" floats it
+# only when its app has shown a window that can go full screen (so a browser's pop-up
+# floats and News tiles). Rules still come first.
+non_fullscreen_windows = "tile"
 # Center a window that is alone on its display (or in Fullscreen Layout) at this width;
 # 0 (the default) lets it fill the display. 320 through 16384 points.
 single_window_max_width = 0

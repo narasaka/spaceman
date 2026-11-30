@@ -1,5 +1,5 @@
 //! `[settings]` keys that pick one of a few named choices: where the pointer goes on focus
-//! changes, and how the menu bar icon looks.
+//! changes, how the menu bar icon looks, and whether windows that can't go full screen tile.
 
 use serde::{Deserialize, Serialize};
 
@@ -70,5 +70,53 @@ impl MenuBarIcon {
             "off" => Some(Self::Off),
             _ => None,
         }
+    }
+}
+
+/// What happens to a window that can zoom but can't go full screen ([`crate::WindowChrome::ZoomOnly`]):
+/// `settings.non_fullscreen_windows`. Rules come first, then the built-in floats.
+#[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum NonFullscreenWindows {
+    /// It tiles, like any main window.
+    #[default]
+    Tile,
+    /// It floats at its own size.
+    Float,
+    /// It floats when its app has shown a window that can go full screen this session (a
+    /// browser's pop-up window), and tiles otherwise (News, Podcasts, Phone).
+    Auto,
+}
+
+impl NonFullscreenWindows {
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Tile => "tile",
+            Self::Float => "float",
+            Self::Auto => "auto",
+        }
+    }
+
+    #[must_use]
+    pub fn parse(value: &str) -> Option<Self> {
+        match value {
+            "tile" => Some(Self::Tile),
+            "float" => Some(Self::Float),
+            "auto" => Some(Self::Auto),
+            _ => None,
+        }
+    }
+
+    /// Whether a window with `chrome` floats, given whether its app has shown a window that can
+    /// go full screen. Only a zoom-only window ever does.
+    #[must_use]
+    pub const fn floats(self, chrome: crate::WindowChrome, app_has_fullscreen: bool) -> bool {
+        matches!(chrome, crate::WindowChrome::ZoomOnly)
+            && match self {
+                Self::Tile => false,
+                Self::Float => true,
+                Self::Auto => app_has_fullscreen,
+            }
     }
 }

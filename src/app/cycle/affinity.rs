@@ -1,5 +1,4 @@
 use super::*;
-use crate::config::DispositionPatch;
 use crate::journal::PlacementSource;
 use crate::workspace::{FloatCause, Residency};
 
@@ -151,6 +150,7 @@ impl<B: WorkspaceBackend> WorkspaceRuntime<B> {
                 .or_else(|| self.claim_app_detached_tab(app, focused.as_ref(), windows, visible));
             let mut app_owns_window = self.workspaces.app_owns_windows(&app.id);
             let mut app_owns_tiled = self.workspaces.app_holds_route(&app.id);
+            let app_has_fullscreen = self.note_fullscreen_app(&app.bundle_id, windows);
             for window in windows {
                 if let Some(ws) = self.heal_reappeared_window(window, visible, server_frames) {
                     fullscreen_hud = Some(ws);
@@ -171,7 +171,7 @@ impl<B: WorkspaceBackend> WorkspaceRuntime<B> {
                 // whatever it looks like: user rule ⊕ built-in default ⊕ window traits.
                 let tiled = self.workspaces.workspace_of(&window.id).is_some();
                 let rules = self.config.patch(&app.bundle_id, window);
-                let patch = rules.over(DispositionPatch::traits(window.resizable, tiled));
+                let patch = rules.over(self.config.traits(window, app_has_fullscreen, tiled));
                 if patch.is_ignored() {
                     if let Some(owner) = self.workspaces.workspace_of_any(&window.id) {
                         log_event!("release {:?} from workspace {}: ignored", window.id, owner);
@@ -539,5 +539,23 @@ impl<B: WorkspaceBackend> WorkspaceRuntime<B> {
         windows
             .iter()
             .any(|window| self.backend.window_server_frame(window).is_some())
+    }
+}
+
+impl<B: WorkspaceBackend> WorkspaceRuntime<B> {
+    /// Notes whether `bundle_id` shows a window that can go full screen among `windows`, and
+    /// says whether it has this session, for `settings.non_fullscreen_windows = "auto"`.
+    /// Parked windows are not observed, so one seen before its workspace was hidden counts.
+    fn note_fullscreen_app(&mut self, bundle_id: &str, windows: &[crate::ObservedWindow]) -> bool {
+        if self.fullscreen_apps.contains(bundle_id) {
+            return true;
+        }
+        let shows = windows
+            .iter()
+            .any(|window| window.chrome == crate::WindowChrome::Fullscreen);
+        if shows {
+            self.fullscreen_apps.insert(bundle_id.to_owned());
+        }
+        shows
     }
 }

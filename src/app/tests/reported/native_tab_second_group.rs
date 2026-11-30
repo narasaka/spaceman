@@ -34,6 +34,7 @@ fn app(
                 id: (*window).clone(),
                 frame,
                 resizable: true,
+                chrome: crate::WindowChrome::Other,
                 title: None,
                 document: None,
             })

@@ -70,6 +70,7 @@ fn sample_window(title: Option<&str>) -> ObservedWindow {
         },
         frame: Rect::default(),
         resizable: true,
+        chrome: spaceman::WindowChrome::Other,
         title: title.map(std::sync::Arc::from),
         document: None,
     }

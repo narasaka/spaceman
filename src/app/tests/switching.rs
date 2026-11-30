@@ -720,6 +720,7 @@ fn observation_for_apps(
                     id: window.clone(),
                     frame: *frame,
                     resizable: true,
+                    chrome: crate::WindowChrome::Other,
                     title: None,
                     document: None,
                 }],

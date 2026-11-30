@@ -962,6 +962,7 @@ mod tests {
                         ..Rect::default()
                     },
                     resizable: true,
+                    chrome: crate::WindowChrome::Other,
                     title: None,
                     document: None,
                 }],
