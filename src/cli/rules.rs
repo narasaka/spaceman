@@ -295,8 +295,11 @@ fn parse_add_options(args: &[&str]) -> Result<AddOptions, String> {
         index += 1;
     }
 
-    if app.is_none() && title.is_none() && title_contains.is_none() {
-        return Err("rules add requires --app <bundle-id> (or --title <title>)".into());
+    if app.is_none() && title.is_none() && title_contains.is_none() && fullscreen.is_none() {
+        return Err(
+            "rules add requires --app <bundle-id> (or --title <title>, or --fullscreen false)"
+                .into(),
+        );
     }
     let Some(action) = action else {
         return Err(

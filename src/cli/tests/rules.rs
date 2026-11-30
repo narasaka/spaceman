@@ -334,4 +334,12 @@ fn rules_add_writes_a_fullscreen_false_rule_and_lists_it_back() {
             .unwrap()
             .contains("--fullscreen takes only \"false\"")
     );
+
+    // Like the config, the CLI takes it as a rule's only matcher.
+    let any_app = temp.run(&["rules", "add", "--fullscreen", "false", "--float"]);
+    assert_eq!(any_app.exit_code, 0);
+    assert_eq!(
+        any_app.stdout.as_deref(),
+        Some("added rule 2: fullscreen=false -> float")
+    );
 }

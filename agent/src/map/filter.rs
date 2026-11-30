@@ -151,12 +151,17 @@ pub fn sheet(ui: &Ui, draft: &FilterDraft, p: Paint, layer: &mut Vec<El>) {
     );
     let filter = typed(ui);
     let taken = draft.taken(&ui.doc, filter).is_some();
-    // The row says what the rule covers as it stands.
-    let covers = match (taken, filter.is_some()) {
-        (true, false) => "Every window already has a rule",
-        (true, true) => "These windows already have a rule",
-        (false, false) => "Every window",
-        (false, true) => "Only matching windows",
+    // The row says what the rule covers as it stands; a `fullscreen = false` rule only ever
+    // covers windows that can't go full screen.
+    let pop_ups = draft.editing.as_ref().is_some_and(|rule| rule.zoom_only);
+    let covers = match (taken, filter.is_some(), pop_ups) {
+        (true, false, false) => "Every window already has a rule",
+        (true, false, true) => "Every pop-up window already has a rule",
+        (true, true, _) => "These windows already have a rule",
+        (false, false, false) => "Every window",
+        (false, false, true) => "Every pop-up window",
+        (false, true, false) => "Only matching windows",
+        (false, true, true) => "Only matching pop-up windows",
     };
     let field = TextInput::new(&ui.title_filter)
         .label("Title contains")

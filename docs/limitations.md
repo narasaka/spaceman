@@ -57,8 +57,11 @@ Spaceman is an experimental public preview, not a broadly qualified release.
 - Settings covers Accessibility, Launch at login, Workspace HUD, placement rules for an app's every
   window or for the windows a `title_contains` filter picks out, overrides for the built-in
   floats, workspace display assignments, keyboard shortcuts, and Activity diagnostics; exact
-  `title` rules, `tile` rules for other apps and `settings.workspace_order` are edited in
-  `config.toml`. There is no telemetry or analytics.
+  `title` rules, `fullscreen = false` rules (shown as "pop-ups" once written), `tile` rules for
+  other apps and `settings.workspace_order` are edited in `config.toml`. There is no telemetry or analytics.
+- A parked window isn't observed, so a `fullscreen = false` rule can't see it: a `pin` rule
+  added while a pop-up is parked, and stale-parked recovery's `ignore` check, judge that pop-up by
+  the app's other rules until its workspace is shown again.
 - The repository still lacks a concise product demo.
 
 Use the isolated live harnesses in [Development](development.md) before changing window-management,
