@@ -239,7 +239,7 @@ so a full queue fails that command with `Input queue full; command was not queue
   tiles alone and tiles its own floats again, also after a restart or a recalled placement; and its
   floats can be tiled by hand. `src/macos/tests.rs`
   `zoom_only_windows_are_told_apart_from_main_windows_and_dialogs` covers the title-bar
-  classification, `src/config/tests.rs`, `src/cli/tests/config.rs` and `agent/src/rules/tests.rs`
+  classification, `src/config/choices.rs`, `src/cli/tests/config.rs` and `agent/src/rules/tests.rs`
   the setting's parsing, `spaceman config` and Settings round trips.
 - `src/reconcile/tests.rs` `finder_tab_replacement_keeps_its_slot_and_place_in_the_row`: a
   non-Ghostty tab change keeps the tile's slot and order.
