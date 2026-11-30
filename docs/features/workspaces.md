@@ -351,11 +351,11 @@ Settings › Rules                                           // ws.rules-pane
 │       becomes title_contains, so Safari can open Work windows on 1 and Claude windows on 2.
 │       The field starts empty and is never filled from a window's title. A filter another rule
 │       of the app already has, or none while the app has an every-window rule, can't be added
-├── A `fullscreen = false` rule from config.toml shows as "<App> pop-ups" with the same dot, and
-│   is never taken for the app's every-window rule
 ├── A filtered rule is written ahead of the app's every-window rule (first match wins) and its
 │   icon wears a dot; right-click a rule -> `Title contains…`, `Float` or `Pin on all
 │   workspaces`, `Remove rule`
+├── A `fullscreen = false` rule from config.toml shows as "<App> pop-ups", its icon wears a dot
+│   too, and it is never taken for the app's every-window rule
 └── `Floating by default`: a quiet chip for each running built-in float (src/defaults.rs) with no
     rule of its own, and for any a rule tiles. Its menu: `Float` (no rule), `Tile`
     (action = "tile"), `Pin on all workspaces` (action = "pin", which moves it to `Floating`)

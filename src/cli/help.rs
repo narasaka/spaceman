@@ -217,7 +217,7 @@ pub(crate) fn rules_help(executable: &str) -> String {
         "Usage:",
         &format!("  {executable} rules list [--json]"),
         &format!(
-            "  {executable} rules add --app <bundle-id> (--workspace <ws> | --float | --pin | --tile | --ignore)"
+            "  {executable} rules add [--app <bundle-id>] (--workspace <ws> | --float | --pin | --tile | --ignore)"
         ),
         "                         [--title <title> | --title-contains <text>] [--fullscreen false]",
         "                         [--windows first|all]",
@@ -225,7 +225,7 @@ pub(crate) fn rules_help(executable: &str) -> String {
         &format!("  {executable} rules remove <index-or-bundle-id> [--json]"),
         &format!("  {executable} rules remove --app <bundle-id> [--json]"),
         "",
-        "Options for 'add':",
+        "Options for 'add' (at least one of --app, --title, --title-contains or --fullscreen):",
         "  --app <bundle-id>          Match windows by macOS bundle identifier (alias: --bundle-id)",
         "  --title <title>            Require an exact window title match",
         "  --title-contains <text>    Require the window title to contain <text>, ignoring case",

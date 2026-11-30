@@ -342,4 +342,5 @@ fn rules_add_writes_a_fullscreen_false_rule_and_lists_it_back() {
         any_app.stdout.as_deref(),
         Some("added rule 2: fullscreen=false -> float")
     );
+    assert_eq!(temp.run(&["config", "check"]).exit_code, 0);
 }
