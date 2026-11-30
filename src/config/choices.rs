@@ -73,8 +73,9 @@ impl MenuBarIcon {
     }
 }
 
-/// What happens to a window that can zoom but can't go full screen ([`crate::WindowChrome::ZoomOnly`]):
-/// `settings.non_fullscreen_windows`. Rules come first, then the built-in floats.
+/// What happens to a window that can zoom but can't go full screen
+/// ([`crate::WindowChrome::ZoomOnly`]): `settings.non_fullscreen_windows`. Rules come first,
+/// then the built-in floats.
 #[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum NonFullscreenWindows {

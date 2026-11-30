@@ -343,3 +343,33 @@ fn a_hand_float_under_a_tile_rule_survives_a_restart() {
         "the tile rule keeps the setting out"
     );
 }
+
+#[test]
+fn a_recalled_float_the_setting_would_make_tiles_again_on_tile() {
+    use crate::window_memory::{RememberedWindow, WindowMemory};
+    let mut runtime = runtime_for(Some("float"));
+    let window = news(1);
+    observe(&mut runtime, NEWS, &[(window.clone(), popup(), ZoomOnly)]);
+    let mut remembered = WindowMemory::default();
+    assert!(remembered.record(
+        NEWS,
+        vec![RememberedWindow {
+            workspace: WorkspaceId::ONE,
+            frame: popup(),
+            floating: true,
+            document: None,
+            title: None,
+        }],
+        1,
+    ));
+    runtime.restore_window_memory(remembered);
+    cycle(&mut runtime);
+    assert!(floats(&runtime, &window));
+
+    runtime.replace_config(configured(None));
+    cycle(&mut runtime);
+    assert!(
+        tiled(&runtime, &window),
+        "a recalled placement doesn't make it a float by hand"
+    );
+}
