@@ -114,6 +114,14 @@ impl MemoryState {
 }
 
 impl<B: WorkspaceBackend> WorkspaceRuntime<B> {
+    pub(super) fn restore_window_memory(&mut self, memory: crate::window_memory::WindowMemory) {
+        self.memory = MemoryState {
+            memory,
+            started_at: Some(self.backend.now()),
+            ..MemoryState::default()
+        };
+    }
+
     /// Close recalls whose window lapsed, whose placements are all claimed and
     /// joined, or whose process exited. A claimed window no workspace holds yet (its
     /// first park failed) keeps the recall open so a later cycle sends it to the

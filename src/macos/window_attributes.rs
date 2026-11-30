@@ -13,7 +13,10 @@ use objc2_core_foundation::{
 
 use crate::Rect;
 
-use super::ax::attribute;
+use super::{
+    ax::{attribute, optional_bool_attribute, set_ax_timeout},
+    classify::TitleButton,
+};
 
 #[derive(Clone, Copy, Debug)]
 pub(super) enum WindowAttribute {
@@ -115,6 +118,22 @@ impl<'a> WindowAttributes<'a> {
             Ok(value) => Ok(value.value()),
             Err(AXError::NoValue | AXError::AttributeUnsupported) => Ok(false),
             Err(error) => Err(error),
+        }
+    }
+
+    /// Whether the title-bar button `button` (`AXFullScreenButton`, `AXZoomButton`) is there and
+    /// enabled. Its `AXEnabled` costs a round trip of its own.
+    pub(super) fn title_button(&self, button: WindowAttribute) -> TitleButton {
+        match self.get::<AXUIElement>(button) {
+            Ok(button) => {
+                set_ax_timeout(&button);
+                if optional_bool_attribute(&button, "AXEnabled").unwrap_or(false) {
+                    TitleButton::Enabled
+                } else {
+                    TitleButton::Disabled
+                }
+            }
+            Err(_) => TitleButton::Absent,
         }
     }
 

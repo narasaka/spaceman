@@ -427,14 +427,6 @@ impl<B: WorkspaceBackend> WorkspaceRuntime<B> {
         }
     }
 
-    pub(super) fn restore_window_memory(&mut self, memory: crate::window_memory::WindowMemory) {
-        self.memory = MemoryState {
-            memory,
-            started_at: Some(self.backend.now()),
-            ..MemoryState::default()
-        };
-    }
-
     /// What each connected display shows: the lane its own record (or the
     /// record of an unplugged display that falls back onto it) brought forward
     /// last; with no record, the lowest-numbered lane assigned to it exactly.

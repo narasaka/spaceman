@@ -593,42 +593,6 @@ fn parses_mouse_follows_focus_with_off_default() {
 }
 
 #[test]
-fn parses_non_fullscreen_windows_with_tile_default() {
-    use crate::{WindowChrome, config::NonFullscreenWindows};
-    assert_eq!(
-        Config::parse("version = 1")
-            .unwrap()
-            .non_fullscreen_windows(),
-        NonFullscreenWindows::Tile
-    );
-    for mode in [
-        NonFullscreenWindows::Tile,
-        NonFullscreenWindows::Float,
-        NonFullscreenWindows::Auto,
-    ] {
-        let source = format!(
-            "version = 1\n[settings]\nnon_fullscreen_windows = {:?}\n",
-            mode.as_str()
-        );
-        assert_eq!(
-            Config::parse(&source).unwrap().non_fullscreen_windows(),
-            mode
-        );
-        assert_eq!(NonFullscreenWindows::parse(mode.as_str()), Some(mode));
-        // Only a zoom-only window is ever floated by it.
-        for chrome in [WindowChrome::Fullscreen, WindowChrome::Other] {
-            assert!(!mode.floats(chrome, true));
-        }
-    }
-    assert!(!NonFullscreenWindows::Tile.floats(WindowChrome::ZoomOnly, true));
-    assert!(NonFullscreenWindows::Float.floats(WindowChrome::ZoomOnly, false));
-    assert!(NonFullscreenWindows::Auto.floats(WindowChrome::ZoomOnly, true));
-    assert!(!NonFullscreenWindows::Auto.floats(WindowChrome::ZoomOnly, false));
-    assert!(Config::parse("version = 1\n[settings]\nnon_fullscreen_windows = \"pin\"\n").is_err());
-    assert!(Config::parse("version = 1\n[settings]\nnon_fullscreen_windows = true\n").is_err());
-}
-
-#[test]
 fn menu_bar_icon_waits_for_its_lab() {
     assert_eq!(Config::default().menu_bar_icon(), MenuBarIcon::Full);
     for icon in [MenuBarIcon::Full, MenuBarIcon::Compact, MenuBarIcon::Off] {

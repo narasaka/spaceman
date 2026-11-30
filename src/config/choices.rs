@@ -1,7 +1,38 @@
-//! `[settings]` keys that pick one of a few named choices: where the pointer goes on focus
-//! changes, how the menu bar icon looks, and whether windows that can't go full screen tile.
+//! `[settings]` keys that pick one of a few named choices: where the Workspace HUD sits, where the
+//! pointer goes on focus changes, how the menu bar icon looks, and whether windows that can't go
+//! full screen tile.
 
 use serde::{Deserialize, Serialize};
+
+/// Where the Workspace HUD capsule sits on each display: `settings.hud_position`.
+#[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum HudPosition {
+    /// Just above the bottom of the display, clear of the Dock.
+    #[default]
+    Bottom,
+    /// Just below the top of the display, clear of the menu bar.
+    Top,
+}
+
+impl HudPosition {
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Bottom => "bottom",
+            Self::Top => "top",
+        }
+    }
+
+    #[must_use]
+    pub fn parse(value: &str) -> Option<Self> {
+        match value {
+            "bottom" => Some(Self::Bottom),
+            "top" => Some(Self::Top),
+            _ => None,
+        }
+    }
+}
 
 /// Whether Spaceman moves the pointer when an explicit focus action lands elsewhere:
 /// `settings.mouse_follows_focus`.
@@ -119,5 +150,58 @@ impl NonFullscreenWindows {
                 Self::Float => true,
                 Self::Auto => app_has_fullscreen,
             }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::NonFullscreenWindows;
+    use crate::WindowChrome;
+
+    #[test]
+    fn parses_non_fullscreen_windows_with_tile_default() {
+        assert_eq!(
+            crate::config::Config::parse("version = 1")
+                .unwrap()
+                .non_fullscreen_windows(),
+            NonFullscreenWindows::Tile
+        );
+        for mode in [
+            NonFullscreenWindows::Tile,
+            NonFullscreenWindows::Float,
+            NonFullscreenWindows::Auto,
+        ] {
+            let source = format!(
+                "version = 1\n[settings]\nnon_fullscreen_windows = {:?}\n",
+                mode.as_str()
+            );
+            assert_eq!(
+                crate::config::Config::parse(&source)
+                    .unwrap()
+                    .non_fullscreen_windows(),
+                mode
+            );
+            assert_eq!(NonFullscreenWindows::parse(mode.as_str()), Some(mode));
+            // Only a zoom-only window is ever floated by it.
+            for chrome in [WindowChrome::Fullscreen, WindowChrome::Other] {
+                assert!(!mode.floats(chrome, true));
+            }
+        }
+        assert!(!NonFullscreenWindows::Tile.floats(WindowChrome::ZoomOnly, true));
+        assert!(NonFullscreenWindows::Float.floats(WindowChrome::ZoomOnly, false));
+        assert!(NonFullscreenWindows::Auto.floats(WindowChrome::ZoomOnly, true));
+        assert!(!NonFullscreenWindows::Auto.floats(WindowChrome::ZoomOnly, false));
+        assert!(
+            crate::config::Config::parse(
+                "version = 1\n[settings]\nnon_fullscreen_windows = \"pin\"\n"
+            )
+            .is_err()
+        );
+        assert!(
+            crate::config::Config::parse(
+                "version = 1\n[settings]\nnon_fullscreen_windows = true\n"
+            )
+            .is_err()
+        );
     }
 }

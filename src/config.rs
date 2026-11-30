@@ -7,7 +7,7 @@ mod choices;
 mod disposition;
 mod labs;
 mod write;
-pub use choices::{MenuBarIcon, MouseFollowsFocus, NonFullscreenWindows};
+pub use choices::{HudPosition, MenuBarIcon, MouseFollowsFocus, NonFullscreenWindows};
 pub use disposition::{DispositionPatch, Management};
 pub use labs::{LabFeature, LabsConfig};
 pub use write::{
@@ -138,36 +138,6 @@ impl HudStyle {
         match value {
             "layouts" => Some(Self::Layouts),
             "icons" => Some(Self::Icons),
-            _ => None,
-        }
-    }
-}
-
-/// Where the Workspace HUD capsule sits on each display: `settings.hud_position`.
-#[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
-#[serde(rename_all = "lowercase")]
-pub enum HudPosition {
-    /// Just above the bottom of the display, clear of the Dock.
-    #[default]
-    Bottom,
-    /// Just below the top of the display, clear of the menu bar.
-    Top,
-}
-
-impl HudPosition {
-    #[must_use]
-    pub const fn as_str(self) -> &'static str {
-        match self {
-            Self::Bottom => "bottom",
-            Self::Top => "top",
-        }
-    }
-
-    #[must_use]
-    pub fn parse(value: &str) -> Option<Self> {
-        match value {
-            "bottom" => Some(Self::Bottom),
-            "top" => Some(Self::Top),
             _ => None,
         }
     }

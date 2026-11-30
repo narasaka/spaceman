@@ -62,8 +62,7 @@ pub use tabs::{TabDetachResult, detach_tab, window_has_multiple_tabs};
 use apply::{cache_managed_window, evict_managed_app, prune_managed_app};
 use ax::{
     application_element, attribute, cf_array_items, is_non_standard_window_element, is_settable,
-    onscreen_windows, optional_bool_attribute, physical_window_id, set_ax_timeout,
-    window_server_windows,
+    onscreen_windows, physical_window_id, set_ax_timeout, window_server_windows,
 };
 use classify::{
     DialogHint, TitleBar, TitleButton, chrome, is_dialog, is_file_panel_identifier, is_ignored,
@@ -733,7 +732,7 @@ fn observe_window(
         .get::<AXUIElement>(WindowAttribute::CloseButton)
         .is_ok();
     let mut bar = TitleBar {
-        fullscreen: title_button(&attributes, WindowAttribute::FullScreenButton),
+        fullscreen: attributes.title_button(WindowAttribute::FullScreenButton),
         zoom: TitleButton::Absent,
         close,
     };
@@ -764,10 +763,9 @@ fn observe_window(
         && bar.fullscreen == TitleButton::Absent
         && (close || hint.default_button)
     {
-        bar.zoom = title_button(&attributes, WindowAttribute::ZoomButton);
+        bar.zoom = attributes.title_button(WindowAttribute::ZoomButton);
     }
     let dialog = is_dialog(accessory, modal, bar, hint);
-    let chrome = chrome(accessory, dialog, bar);
     let resizable = !dialog
         && is_settable(window, "AXSize").map_err(|error| format!("AXSize settable: {error:?}"))?;
     let title = attributes
@@ -783,22 +781,8 @@ fn observe_window(
         id,
         frame,
         resizable,
-        chrome,
+        chrome: chrome(accessory, dialog, bar),
         title,
         document,
     }))
-}
-
-fn title_button(attributes: &WindowAttributes<'_>, button: WindowAttribute) -> TitleButton {
-    match attributes.get::<AXUIElement>(button) {
-        Ok(button) => {
-            set_ax_timeout(&button);
-            if optional_bool_attribute(&button, "AXEnabled").unwrap_or(false) {
-                TitleButton::Enabled
-            } else {
-                TitleButton::Disabled
-            }
-        }
-        Err(_) => TitleButton::Absent,
-    }
 }
