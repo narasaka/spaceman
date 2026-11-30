@@ -282,6 +282,21 @@ fn auto_floats_the_pop_up_of_a_browser_routed_to_another_workspace() {
     assert!(!tiled(&runtime, &little));
 }
 
+/// A new agent over `runtime`'s saved state, as after an update or a restart.
+fn restart(
+    runtime: WorkspaceRuntime<FakeBackend>,
+    config: Config,
+) -> WorkspaceRuntime<FakeBackend> {
+    let state = runtime.workspaces.state();
+    WorkspaceRuntime::with_backend_config_state(
+        ManagementScope::Both,
+        runtime.backend,
+        runtime.parked.recovery_frames(),
+        config,
+        Some(state),
+    )
+}
+
 #[test]
 fn setting_back_to_tile_tiles_its_floats_after_a_restart() {
     let mut runtime = runtime_for(Some("float"));
@@ -290,14 +305,7 @@ fn setting_back_to_tile_tiles_its_floats_after_a_restart() {
     cycle(&mut runtime);
     assert!(floats(&runtime, &window));
 
-    let state = runtime.workspaces.state();
-    let mut runtime = WorkspaceRuntime::with_backend_config_state(
-        ManagementScope::Both,
-        runtime.backend,
-        runtime.parked.recovery_frames(),
-        configured(Some("float")),
-        Some(state),
-    );
+    let mut runtime = restart(runtime, configured(Some("float")));
     cycle(&mut runtime);
     assert!(floats(&runtime, &window));
 
@@ -306,5 +314,32 @@ fn setting_back_to_tile_tiles_its_floats_after_a_restart() {
     assert!(
         tiled(&runtime, &window),
         "a restart doesn't make it a float by hand"
+    );
+}
+
+#[test]
+fn a_hand_float_under_a_tile_rule_survives_a_restart() {
+    let config = || {
+        Config::parse(&format!(
+            "version = 1\n[settings]\nnon_fullscreen_windows = 'float'\n\
+             [[rules]]\nbundle_id = '{NEWS}'\naction = 'tile'"
+        ))
+        .unwrap()
+    };
+    let mut runtime = runtime_with_config(FakeBackend::default(), config());
+    let window = news(1);
+    observe(&mut runtime, NEWS, &[(window.clone(), popup(), ZoomOnly)]);
+    cycle(&mut runtime);
+    assert!(tiled(&runtime, &window));
+    runtime
+        .toggle_float_window(window.clone(), outputs(), &AtomicBool::new(false))
+        .unwrap();
+    assert!(floats(&runtime, &window));
+
+    let mut runtime = restart(runtime, config());
+    cycle(&mut runtime);
+    assert!(
+        floats(&runtime, &window),
+        "the tile rule keeps the setting out"
     );
 }

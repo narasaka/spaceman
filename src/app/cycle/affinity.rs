@@ -188,7 +188,9 @@ impl<B: WorkspaceBackend> WorkspaceRuntime<B> {
                 // by hand this session stays manual whatever its rules say (#493). A window no
                 // workspace owns yet floats by hand when the setup tour or a recalled placement
                 // floated it.
-                let setting_floats = window.resizable && shape.floats();
+                // The setting decides only where no rule does (a `tile` rule keeps it out).
+                let setting_floats =
+                    window.resizable && rules.management.is_none() && shape.floats();
                 self.workspaces
                     .settle_restored_float(&window.id, rules.floats() || setting_floats);
                 let recalled = self.memory.recalled(&window.id);

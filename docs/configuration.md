@@ -265,7 +265,9 @@ Rules come first: a `tile` rule for News keeps it tiled under `"float"`, and a `
 an app's windows under `"tile"`. Changing the setting leaves windows that already hold a tile where
 they are; it applies to windows as they open, and returning to `"tile"` tiles the windows it
 floated. A window it floats can still be tiled by hand with Toggle Float, and one released from
-the Scratchpad joins the tiles. Windows whose fullscreen
+the Scratchpad joins the tiles. Spaceman doesn't save why a window floats, so after a restart a
+pop-up `"auto"` floated counts as floated by hand when its app shows no main window in the first
+look: it keeps floating, and returning to `"tile"` leaves it floating until Toggle Float. Windows whose fullscreen
 button is disabled for now (one showing a sheet, or FaceTime's portrait window) are not affected.
 
 ```sh
